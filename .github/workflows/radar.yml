@@ -1,0 +1,50 @@
+name: Investment Radar
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 7,13 * * *'
+      timezone: Europe/Berlin
+    - cron: '30 22 * * *'
+      timezone: Europe/Berlin
+concurrency:
+  group: radar-pages
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pages: write
+jobs:
+  radar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m unittest -v
+      - run: python3 radar.py
+      - name: Geprüfte Daten veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html Berichte/
+          if ! git diff --cached --quiet; then
+            git commit -m "Radar aktualisiert $(TZ=Europe/Berlin date +%F)"
+            git push origin HEAD:main
+          fi
+          status=$(gh api repos/$GITHUB_REPOSITORY/pages/builds/latest --jq '.status + ":" + .commit')
+          if [ "$status" != "built:$(git rev-parse HEAD)" ]; then
+            gh api --method POST repos/$GITHUB_REPOSITORY/pages/builds
+            for i in {1..20}; do
+              sleep 8
+              status=$(gh api repos/$GITHUB_REPOSITORY/pages/builds/latest --jq '.status + ":" + .commit')
+              if [ "$status" = "built:$(git rev-parse HEAD)" ]; then break; fi
+            done
+            test "$status" = "built:$(git rev-parse HEAD)"
+          fi
+          for i in {1..10}; do
+            if curl -fsSL --max-time 12 "https://beyondffm.github.io/investment-opportunity-radar/?rev=$(git rev-parse HEAD)" | cmp -s - index.html; then exit 0; fi
+            sleep 7
+          done
+          exit 1
