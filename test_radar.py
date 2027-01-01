@@ -133,3 +133,22 @@ class Alternatives(unittest.TestCase):
         self.assertIsNone(feeds.topic('Bayer','Bayer will report Q3 results'))
         self.assertIsNone(feeds.topic('Merck','Merck & Co. reports Q3 results'))
         self.assertEqual(feeds.topic('Allianz','Allianz erhält eine Lizenz'),'news')
+
+class DaxReports(unittest.TestCase):
+    def test_column_order(self):
+        import dax
+        b='Bayer-Konzern 9M 2025 9M 2026 nominal wpb. Umsatzerlöse 1.111 2.222 3,1 0,1 3.333 4.444'
+        m='Merck-Konzern Jan.-Sept. 2026 Jan.-Sept. 2025 Veränderung Umsatzerlöse 1.111 2.222 3,1 % 3.333 4.444'
+        self.assertEqual(dax.metric('Bayer',b)[1],'4.444 Mio. €')
+        self.assertEqual(dax.metric('Merck',m)[1],'3.333 Mio. €')
+        with self.assertRaises(ValueError):dax.metric('Bayer',b.replace('2026','2027'))
+
+    def test_ticker(self):
+        import dax
+        raw=b'<tr><td>22 Dec 2026</td><td><a href="https://www.investegate.co.uk/announcement/eqs/bayer-ag--0p6s/eqs-pvr-test/123">test</a></td></tr>'
+        self.assertEqual(len(list(dax.news('Bayer',raw))),1)
+        self.assertFalse(list(dax.news('RWE',raw)))
+
+    def test_bad_document(self):
+        import dax
+        with self.assertRaises(ValueError):dax.text_pdf(b'<html>Access denied</html>')

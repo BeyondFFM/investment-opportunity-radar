@@ -294,14 +294,16 @@ def main():
     report,_=json.JSONDecoder().raw_decode(html.split('const monitor=',1)[1])
     previous={s['id']:s for s in report.get('sources',[])}
     import issuer, sys
-    import extra,edgar,feeds
+    import extra,edgar,feeds,dax
     radar=sys.modules[__name__]
     mapping=json.loads(Path('ciks.json').read_text())
-    with ThreadPoolExecutor(1) as pool:
+    with ThreadPoolExecutor(2) as pool:
+        facts=pool.submit(dax.refresh,previous,radar)
         future=pool.submit(edgar.get_records,previous,TODAY,mapping)
         results=issuer.enrich(collect(previous),radar)
         extra.run(results,radar)
         feeds.run(results,radar,previous)
+        dax.apply(results,previous,radar,facts.result())
         edgar.apply(results,radar,previous,mapping,future)
     html,new=update(html,results)
     if new:
