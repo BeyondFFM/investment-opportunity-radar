@@ -93,3 +93,15 @@ class InvestorRelations(unittest.TestCase):
         d=issuer.parse('https://example.org/',raw,'reports',dt.date(2027,1,1))
         self.assertEqual(d['https://example.org/reports/Q3-2026.pdf'][:2],(None,2026))
         self.assertFalse(issuer.parse('https://example.org/',raw,'news',dt.date(2027,1,1)))
+
+    def test_reference(self):
+        import issuer
+        links=[r['reference'] for r in issuer.CHANNELS.values()]
+        self.assertEqual(len(set(links)),73)
+        self.assertTrue(all(u.startswith('https://') for u in links))
+
+    def test_report_host(self):
+        import issuer
+        url='https://cdn.gea.com/reports/2026/q3/quarterly-report.pdf'
+        raw=f'<a href="{url}">Q3</a><a href="/securedl/temp/2026-10-10-results.pdf">Q3</a>'
+        self.assertEqual(list(issuer.parse('https://www.gea.com/',raw.encode(),'reports',dt.date(2027,1,1))),[url])

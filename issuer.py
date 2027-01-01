@@ -58,7 +58,7 @@ def parse(base,raw,kind,today):
              'www.siemens.com':'assets.new.siemens.com','www.omterra.com':'assets.omterra.com',
              'www.siemens-energy.com':'assets.siemens-energy.com','www.volkswagen-group.com':'uploads.vw-mms.de',
              'www.siemens-healthineers.com':'corporate.webassets.siemens-healthineers.com'}
-        if u.scheme!='https' or url==base or len(url)>520:continue
+        if u.scheme!='https' or url==base or '/securedl/' in url or re.search(r'(?i)[?&](?:token|signature|key|auth|x-amz-signature)=',url) or len(url)>520:continue
         if u.netloc!=host:
             if not u.path.lower().endswith(('.pdf','.xlsx','.xls')):continue
             if u.netloc!=cdn.get(host) and not re.fullmatch(r's[0-9]+\.q4cdn\.com',u.netloc):continue
@@ -82,7 +82,8 @@ def parse(base,raw,kind,today):
             yr=re.match(r'(20\d\d)','20'+short[1])
         year=day.year if day else int(yr[1])
         if year>today.year or year<today.year-2:continue
-        if not day and not (s.endswith('.pdf') or len(s.rstrip('/').split('/')[-1])>14 or 'qtrly/' in s or 'mmdbdownload' in s or 'default.aspx' in s or re.search('20[0-9]{2}-Q[1-4]',s)):continue
+        if not day and not (re.search(r'/20\d\d/[01]\d/[^/]+$',s) or s.endswith('.pdf') or len(s.rstrip('/').split('/')[-1])>14 or 'qtrly/' in s or 'mmdbdownload' in s or 'default.aspx' in s or re.search('20[0-9]{2}-Q[1-4]',s)):continue
+        if kind=='news' and re.search(r'financial.report|annual.report|\.xlsx|\.xls$|press.information.kit',s,re.I):continue
         if not day and kind=='reports' and not re.search(r'\.pdf$|[1-4]q|q[1-4]|annual.report|quarter|halbjahr|quartal|qtr|zwischenbericht|results|earnings|\.xlsx',text,re.I):continue
         if len(found)<150:found[url]=(day,year,title)
     return found
@@ -109,6 +110,7 @@ def enrich(results,radar):
         key=status['id']
         if key not in CHANNELS:continue
         row=CHANNELS[key]
+        status['reference']=row['reference']
         for kind in ('reports','news'):
             url=row[kind]
             groups.setdefault(urlsplit(url).netloc,[]).append((key,kind,url))
@@ -130,21 +132,19 @@ def enrich(results,radar):
                     try:found=parse(base,render(base),kind,radar.TODAY)
                     except (OSError,subprocess.SubprocessError,ValueError):pass
                 if not found:
-                    nav=Links()
-                    nav.feed(raw.decode('utf-8','replace'))
-                    print('Index',key,kind,[urlsplit(l).path[:100] for l,t in nav.entries if re.search('quarterly|financial.results|press.releases|earnings|financial.report|news.release',l,re.I)][:4])
                     continue
                 def rank(link):
                     day,year,title=found[link]
                     q=re.search(r'q([1-4])|([1-4])q|(?:first|second|third|fourth).quarter',link.lower())
                     quarter=int(q[1] or q[2] or {'first':1,'second':2,'third':3,'fourth':4}[q[0][:-8]]) if q else 0
-                    return (min(year,radar.TODAY.year-1) if not day else year, day.month if day else quarter*3, day or dt.date.min)
+                    return (year if day or year<radar.TODAY.year or radar.TODAY.month>3 else year-1, day.month if day else quarter*3, day or dt.date.min)
                 best=max(found,key=rank)
                 day,year,_=found[best]
                 info.update(state='Fund',document=best,date=day.isoformat() if day else str(year))
                 info['checked']=0
                 for link,(day,_,title) in found.items():
                     if not day or not radar.recent(day):continue
+                    if not pubdate(title) and (kind=='reports' or urlsplit(link).path.lower().endswith('.pdf')):continue
                     info['checked']+=1
                     name,sector=radar.FEEDS[key]
                     event=radar.classify(name,title,'')

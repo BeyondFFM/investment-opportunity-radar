@@ -18,3 +18,12 @@ Vor Anpassungen python3 -m unittest ausführen. Quellen-IDs mit ci- nutzen öffe
 - 115 bisherige RSS-Quellen einschließlich acht DAX-Werten bleiben erhalten.
 - Zwölf zusätzliche RSS- und Atom-Kanäle von SAP und elf US-Unternehmen. Alphabet wird über Google beobachtet. Apple liefert das Aktualisierungsdatum im Atom-Feed. Die direkte SEC-Abfrage wurde wegen einer Zugriffssperre deaktiviert.
 - 31 weitere DAX-Werte und 42 US-Unternehmen über [GLEIF](https://www.gleif.org/en/lei-data/gleif-api). Letzter Eintrag meint die letzte Registeraktualisierung und kann eine reine Datenpflege sein. Nur abgeschlossene Rechtsereignisse mit Wirksamkeitsdatum im Siebentagefenster können Signale erzeugen. Das Register enthält keine laufenden Auftrags- oder Ergebnismeldungen. Registerereignisse desselben Unternehmens werden anhand von LEI, Typ und Datum unterschieden.
+
+## Zusätzliche Unternehmensquellen ab Januar 2027
+
+Für 31 DAX-Werte und 42 US-Unternehmen bleibt GLEIF die Hauptquelle für Rechtsereignisse. ir.csv enthält pro LEI die Übersichten für Finanzberichte und Nachrichten sowie einen separat recherchierten, festen Link zu einer Ergebnisveröffentlichung aus 2026. Dieser Verweis ist ein Einstieg in die Finanzinformationen, kein laufend aktualisierter Datenpunkt. Bei einem neuen Berichtszeitraum die festen Verweise und die Zuordnung zum Emittenten prüfen.
+
+- Der Lauf liest beide öffentlichen Übersichten, bei Bedarf auch per installiertem Chrome für dynamische Inhalte. Bei HTTP 403 oder 429 pausiert der Host für den Rest dieser Zusatzprüfung. Kein Umgehen von Zugangssperren, keine kostenpflichtige Schnittstelle.
+- Die Zähler „mit Fund“ erfassen Verweise mit erkennbarer Jahres- oder Datumsangabe und passenden Merkmalen, keine Validierung des Zieldokuments. Eine Jahreszahl kann sich auf das Geschäftsjahr beziehen. Die Verweise enthalten keine kopierten Artikel oder Berichte. PDF-Inhalte und Kennzahlen werden nicht automatisch extrahiert.
+- Nur zeitlich zuordenbare Meldungen im Siebentagefenster gelangen in die bestehenden Ereignisregeln und die Dublettenprüfung. Ein fest hinterlegter Beleg, eine Jahreszahl allein oder das Datum eines PDF-Dateinamens erzeugt kein neues Signal.
+- „Direktlink“ bedeutet, dass die Seite abrufbar war, aber kein geeigneter datierter Verweis erkannt wurde. HTTP-Fehler, pausierte Hosts und nicht lesbare Seiten sind getrennt ausgewiesen. Für diese Fälle ist eine manuelle Prüfung nötig. Unter „Zusatzquellen“ sind beide Links je Unternehmen sichtbar. Ein erfolgreicher GLEIF-Abruf sagt nichts über die Zusatzquellen aus.
