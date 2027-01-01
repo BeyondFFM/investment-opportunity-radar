@@ -21,7 +21,7 @@ FEEDS={s['id']:(s['company'],s['industry']) for s in SOURCES}
 COUNTRY={s['id']:s['country'] for s in SOURCES}
 
 def endpoint(key):
-    if key.startswith('sec-'):return 'https://data.sec.gov/submissions/CIK'+key[4:]+'.json'
+    if key.startswith('https://'):return key
     if key.startswith('lei-'):return 'https://api.gleif.org/api/v1/lei-records/'+key[4:]
     if key.startswith('ci-'):
         return 'https://news.cision.com/'+key[3:]+'/ListItems?format=rss'
@@ -33,6 +33,9 @@ def endpoint(key):
 def valid_link(key,link):
     if any(ord(x)<33 or x in '<>\\' for x in link):return False
     url=urlsplit(link)
+    if key.startswith('https://'):
+        if url.scheme!='https' or url.path in ('','/'):return False
+        return url.netloc==urlsplit(key).netloc or (key=='https://news.microsoft.com/source/feed/' and url.netloc in {'commandline.microsoft.com','azure.microsoft.com','news.xbox.com','www.microsoft.com'})
     if key=='nvidianews.nvidia.com' and url.netloc=='blogs.nvidia.com':
         return url.scheme=='https' and url.path.startswith('/blog/')
     if url.scheme!='https' or url.netloc!=urlsplit(endpoint(key)).netloc:return False
@@ -134,8 +137,16 @@ def rss(host,issuer,raw,status=None):
     if b'<!DOCTYPE' in raw.upper():raise ValueError('XML')
     feed=ET.fromstring(raw)
     items=feed.findall('.//item')
+    if host=='https://www.apple.com/newsroom/rss-feed.rss':
+        from email.utils import format_datetime
+        for entry in feed.findall('{*}entry'):
+            item=ET.Element('item')
+            ET.SubElement(item,'title').text=entry.findtext('{*}title')
+            ET.SubElement(item,'link').text=entry.findtext('{*}id')
+            ET.SubElement(item,'pubDate').text=format_datetime(dt.datetime.fromisoformat(entry.findtext('{*}updated').replace('Z','+00:00')))
+            items.append(item)
     if not items:raise ValueError('Leer')
-    publisher=issuer[0]
+    publisher='Google' if host=='https://blog.google/rss/' else issuer[0]
     if host.startswith(('de-','ch-')):
         publisher=feed.findtext('channel/title','').split(' - ',1)[-1].strip()
         if not publisher:raise ValueError('Absender')
@@ -165,49 +176,6 @@ def rss(host,issuer,raw,status=None):
     status['latest']=latest.isoformat()
     status['stale']=(TODAY-latest).days>90
 
-
-def filings(key,raw,status):
-    data=json.loads(raw)
-    if int(key[4:])!=int(data['cik']) or not data['name']:raise ValueError('CIK')
-    status['publisher']='SEC · '+data['name']
-    recent_forms=data['filings']['recent']
-    latest=None
-    for form,date,acc,items in zip(*(recent_forms[k] for k in ('form','filingDate','accessionNumber','items'))):
-        if form not in ('8-K','10-Q','10-K') or not re.fullmatch(r'\d{10}-\d{2}-\d{6}',acc):continue
-        day=dt.date.fromisoformat(date)
-        if day>TODAY:continue
-        latest=max(day,latest or day)
-        status['read']+=1
-        if not recent(day):continue
-        status['checked']+=1
-        name,sector=FEEDS[key]
-        match=set(items.replace(' ','').split(','))
-        if form in ('10-K','10-Q') or '2.02' in match:
-            kind={'10-K':'Jahresbericht','10-Q':'Quartalsbericht','8-K':'Ergebnismeldung'}[form]
-            detail=kind+' eingereicht'
-            analysis='Der Vergleich von operativem Cashflow und Ergebnis kann die Ertragsqualität zeigen.'
-            risk='Die Einreichung allein belegt kein Wachstum.'
-            gap='Wie stark prägen Einmaleffekte das Ergebnis?'
-        elif '2.01' in match:
-            kind='Transaktion'
-            detail='Vollzug eines Erwerbs oder einer Veräußerung gemeldet'
-            analysis='Die Transaktion kann die künftige Zusammensetzung des Geschäfts verändern.'
-            risk='Aus der Meldekategorie folgt keine Aussage über den Wertbeitrag.'
-            gap='Welche Vermögenswerte, Kosten und Zahlungsströme sind betroffen?'
-        elif '1.01' in match:
-            kind='Vertrag'
-            detail='Abschluss einer wesentlichen Vereinbarung gemeldet'
-            analysis='Die Vereinbarung kann künftige Zahlungsströme binden.'
-            risk='Auch eine Finanzierung kann diesen Meldetatbestand erfüllen.'
-            gap='Welche Laufzeit und finanziellen Verpflichtungen wurden vereinbart?'
-        else:continue
-        link=f"https://www.sec.gov/Archives/edgar/data/{int(data['cik'])}/{acc.replace('-','')}/{acc}-index.htm"
-        fact=f'{name} hat bei der SEC Folgendes gemeldet – {detail} ({form}).'
-        row=signal(name,sector,day,link,kind,detail,fact,fact,analysis,risk,gap,'SEC · '+form)
-        row['sources'][0]['publisher']=status['publisher']
-        yield row
-    if not latest:raise ValueError('Keine Finanzberichte')
-    status.update(latest=latest.isoformat(),stale=(TODAY-latest).days>90)
 
 def register(key,raw,status):
     record=json.loads(raw)['data']
@@ -239,15 +207,15 @@ def register(key,raw,status):
             yield row
 
 
-def scan(source,previous):
+def scan(source,previous,batch=None):
     key=source['id']
     url=endpoint(key)
     old=previous.get(key,{})
     result=dict(**source,url=url,ok=False,last=old.get('last'),latest=old.get('latest'),read=0,checked=0,new=0,duplicates=0)
     try:
-        raw=get(url)
-        if key.startswith('sec-'):records=list(filings(key,raw,result))
-        elif key.startswith('lei-'):records=list(register(key,raw,result))
+        if isinstance(batch,Exception):raise batch
+        raw=get(url) if batch is None else json.dumps({'data':batch[key[4:]]})
+        if key.startswith('lei-'):records=list(register(key,raw,result))
         else:records=list(rss(key,FEEDS[key],raw,result))
         result.update(ok=True,last=NOW.isoformat(timespec='minutes'))
         return result,records
@@ -262,6 +230,18 @@ def collect(previous):
         groups.setdefault(urlsplit(endpoint(s['id'])).netloc,[]).append(s)
     def group_scan(group):
         out=[]
+        if group[0]['id'].startswith('lei-'):
+            for start in range(0,len(group),10):
+                if start:time.sleep(.8)
+                chunk=group[start:start+10]
+                if not start or getattr(batch,'code',None) not in (403,429):
+                    try:
+                        ids=','.join(s['id'][4:] for s in chunk)
+                        data=json.loads(get('https://api.gleif.org/api/v1/lei-records?filter%5Blei%5D='+ids))
+                        batch={r['id']:r for r in data['data']}
+                    except Exception as exc:batch=exc
+                out.extend(scan(s,previous,batch) for s in chunk)
+            return out
         for i,s in enumerate(group):
             if i:time.sleep(.65)
             if i and out[-1][0].get('error') in ('HTTP 429','HTTP 403','Host pausiert'):

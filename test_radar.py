@@ -49,3 +49,32 @@ class Test(unittest.TestCase):
         self.assertIsNone(radar.classify('AG','Einladung zur Hauptversammlung',''))
         self.assertIsNone(radar.classify('AG','AG will not acquire firm',''))
         self.assertFalse(radar.valid_link('ci-saab','https://news.cision.com/other/r/xxx'))
+
+class Expansion(unittest.TestCase):
+    def test_coverage(self):
+        sources=radar.SOURCES
+        self.assertEqual(len(sources),200)
+        self.assertEqual(sum(r['index']=='DAX 40' for r in sources),40)
+        self.assertEqual(sum(r['country']=='USA' for r in sources),73)
+        self.assertEqual(sum(r['country']=='Deutschland' for r in sources),47)
+
+    def test_atom(self):
+        key='https://www.apple.com/newsroom/rss-feed.rss'
+        xml=f'<feed xmlns="http://www.w3.org/2005/Atom"><entry><updated>{radar.NOW.isoformat()}</updated><title>Update</title><id>https://www.apple.com/newsroom/test/</id></entry></feed>'
+        status={}
+        list(radar.rss(key,radar.FEEDS[key],xml,status))
+        self.assertEqual(status['checked'],1)
+        self.assertFalse(radar.valid_link(key,'https://test.com/news/'))
+
+    def test_lei(self):
+        key='lei-MINO79WLOO247M1IL051'
+        when=radar.NOW.isoformat()
+        event=dict(type='MERGERS_AND_ACQUISITIONS',effectiveDate=when,status='COMPLETED')
+        sample=dict(data=dict(id=key[4:],attributes=dict(registration=dict(lastUpdateDate=when),
+            entity=dict(eventGroups=[dict(events=[event])]))))
+        def run():return list(radar.register(key,radar.encode(sample),dict(checked=0)))
+        self.assertEqual(run()[0]['region'],'Niederlande')
+        event['status']='IN_PROGRESS'
+        self.assertFalse(run())
+        sample['data']['id']='wrong'
+        with self.assertRaises(ValueError):run()

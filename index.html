@@ -232,15 +232,15 @@ select{min-width:0;text-overflow:ellipsis}
  <summary><b>Quellenmonitor</b><span id="pulse">Prüfung ausstehend</span><span class="arrow">⌄</span></summary>
  <div class="healthPanel">
   <div id="metrics"></div>
-  <div id="spread"></div><small>DAX 40 ist eine Teilmenge. GLEIF zeigt den letzten Registerstand und prüft abgeschlossene Rechtsereignisse. SEC prüft 8-K, 10-Q und 10-K. Übrige Quellen liefern Pressemitteilungen.</small>
+  <div id="spread"></div><small>DAX 40 ist eine Teilmenge. GLEIF zeigt den letzten Registerstand und prüft abgeschlossene Rechtsereignisse. Übrige Quellen liefern Unternehmensnachrichten.</small>
   <div id="controls">
    <input type="search" id="lookup" aria-label="Überwachte Unternehmen suchen" placeholder="Unternehmen oder Land suchen">
    <select id="area" aria-label="Überwachte Region"><option value="">Alle Regionen</option><option>Deutschland</option><option>Übriges Europa</option><option>USA</option><option>DAX 40</option></select>
-   <select id="state" aria-label="Quellenstatus"><option value="">Alle Quellen</option><option value="errors">Ausfälle</option><option value="older">Älter als 90 Tage</option><option value="signals">Neue Signale</option></select>
+   <select id="state" aria-label="Quellenstatus"><option value="">Alle Quellen</option><option value="press">Unternehmensnachrichten</option><option value="register">GLEIF · Register</option><option value="errors">Ausfälle</option><option value="older">Älter als 90 Tage</option><option value="signals">Neue Signale</option></select>
   </div>
   <p id="matches" aria-live="polite"></p>
   <div class="scroll"><table><thead><tr><th>Unternehmen ↗</th><th>Status</th><th>Letzter Erfolg</th><th>Letzter Eintrag</th><th>Geprüft</th><th>Neu</th></tr></thead><tbody id="registry"></tbody></table></div>
-  <p id="how">Je Unternehmen wird ein ausgewählter RSS-Kanal geprüft, teils der einer Landesgesellschaft. „Geprüft“ zählt Meldungen der letzten sieben Kalendertage im Feed. Dubletten sind bereits erfasste Treffer. Die Regeln erkennen ausgewählte Ereignisse, keine vollständige Marktabdeckung. Zeitangaben in deutscher Ortszeit.</p>
+  <p id="how">„Geprüft“ zählt Unternehmensnachrichten und abgeschlossene Registerereignisse der letzten sieben Kalendertage. Einige Pressefeeds stammen von Landesgesellschaften. Dubletten sind bereits erfasste Treffer. Die Regeln erkennen ausgewählte Ereignisse, keine vollständige Marktabdeckung. Zeitangaben in deutscher Ortszeit.</p>
  </div>
 </details>
 <div class="row"><h2>Signale<span id="count"></span></h2>
@@ -586,7 +586,7 @@ function showMonitor(){
  }
  function listSources(){
   const q=$('lookup').value.trim().toLowerCase(),a=$('area').value,s=$('state').value
-  const shown=all.filter(r=>(!a||area(r)===a||r.index===a)&&(!s||(s==='errors'?!r.ok:s==='older'?r.ok&&r.stale:r.new>0))&&[r.company,r.country,r.publisher,r.industry].join(' ').toLowerCase().includes(q))
+  const shown=all.filter(r=>(!a||area(r)===a||r.index===a)&&(!s||(s==='press'?!r.id.startsWith('lei-'):s==='register'?r.id.startsWith('lei-'):s==='errors'?!r.ok:s==='older'?r.ok&&r.stale:r.new>0))&&[r.company,r.country,r.publisher,r.industry].join(' ').toLowerCase().includes(q))
   shown.sort((a,b)=>a.ok-b.ok||a.company.localeCompare(b.company,'de'))
   $('matches').textContent=shown.length+' von '+all.length+' Quellen · Klick auf den Namen öffnet die Quelle'
   $('registry').replaceChildren()

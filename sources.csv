@@ -138,7 +138,7 @@ lei-529900MUF4C20K50JS49;Münchener Rück;Deutschland;Versicherungen;DAX 40
 lei-54930036WK3GMCN17Z57;Qiagen;Niederlande;Biotechnologie;DAX 40
 lei-5299001OU9CSE29O6S05;Rheinmetall;Deutschland;Rüstung;DAX 40
 lei-529900GB7KCA94ACC940;RWE;Deutschland;Energie;DAX 40
-lei-529900D6BF99LW9R2E68;SAP;Deutschland;Software;DAX 40
+https://news.sap.com/germany/feed/;SAP;Deutschland;Software;DAX 40
 lei-W38RGI023J3WT1HWRP32;Siemens;Deutschland;Elektrotechnik;DAX 40
 lei-5299005CHJZ14D4FDJ62;Siemens Energy;Deutschland;Energietechnik;DAX 40
 lei-529900QBVWXMWANH7H45;Siemens Healthineers;Deutschland;Medizintechnik;DAX 40
@@ -146,56 +146,56 @@ lei-529900D82I6R9601CF26;Symrise;Deutschland;Chemie;DAX 40
 lei-529900NNUPAGGOMPXZ31;Volkswagen;Deutschland;Automobil;DAX 40
 lei-5299005A2ZEP6AP7KM81;Vonovia;Deutschland;Immobilien;DAX 40
 lei-529900YRFFGH5AXU4S86;Zalando;Deutschland;Onlinehandel;DAX 40
-sec-0000320193;Apple;USA;Elektronik;
-sec-0000789019;Microsoft;USA;Software;
-sec-0001652044;Alphabet;USA;Internet;
-sec-0001018724;Amazon;USA;Onlinehandel;
-sec-0001326801;Meta Platforms;USA;Internet;
-sec-0001318605;Tesla;USA;Automobil;
-sec-0001730168;Broadcom;USA;Halbleiter;
-sec-0001067983;Berkshire Hathaway;USA;Beteiligungen;
-sec-0000019617;JPMorgan Chase;USA;Banken;
-sec-0001403161;Visa;USA;Zahlungsverkehr;
-sec-0001141391;Mastercard;USA;Zahlungsverkehr;
-sec-0000070858;Bank of America;USA;Banken;
-sec-0000886982;Goldman Sachs;USA;Banken;
-sec-0000895421;Morgan Stanley;USA;Banken;
-sec-0000072971;Wells Fargo;USA;Banken;
-sec-0000004962;American Express;USA;Zahlungsverkehr;
-sec-0000200406;Johnson & Johnson;USA;Gesundheit;
-sec-0000059478;Eli Lilly;USA;Pharma;
-sec-0000078003;Pfizer;USA;Pharma;
-sec-0001551152;AbbVie;USA;Pharma;
-sec-0000310158;Merck & Co.;USA;Pharma;
-sec-0000731766;UnitedHealth Group;USA;Gesundheit;
-sec-0000875320;Vertex Pharmaceuticals;USA;Pharma;
-sec-0000318154;Amgen;USA;Biotechnologie;
-sec-0000097476;Texas Instruments;USA;Halbleiter;
-sec-0000804328;Qualcomm;USA;Halbleiter;
-sec-0000723125;Micron Technology;USA;Halbleiter;
-sec-0000858877;Cisco Systems;USA;Netzwerktechnik;
-sec-0001108524;Salesforce;USA;Software;
-sec-0000796343;Adobe;USA;Software;
-sec-0001341439;Oracle;USA;Software;
-sec-0001321655;Palantir;USA;Software;
-sec-0001065280;Netflix;USA;Medien;
-sec-0001744489;Walt Disney;USA;Medien;
-sec-0000104169;Walmart;USA;Einzelhandel;
-sec-0000909832;Costco;USA;Einzelhandel;
-sec-0000354950;Home Depot;USA;Einzelhandel;
-sec-0000077476;PepsiCo;USA;Getränke;
-sec-0000080424;Procter & Gamble;USA;Konsumgüter;
-sec-0000063908;McDonald’s;USA;Gastronomie;
-sec-0000829224;Starbucks;USA;Gastronomie;
-sec-0000034088;Exxon Mobil;USA;Energie;
-sec-0000093410;Chevron;USA;Energie;
-sec-0000753308;NextEra Energy;USA;Energie;
-sec-0000018230;Caterpillar;USA;Maschinenbau;
-sec-0000315189;Deere & Company;USA;Maschinenbau;
-sec-0000012927;Boeing;USA;Luftfahrt;
-sec-0000936468;Lockheed Martin;USA;Luftfahrt;
-sec-0000101829;RTX;USA;Luftfahrt;
-sec-0000040545;GE Aerospace;USA;Luftfahrt;
-sec-0000051143;IBM;USA;IT;
-sec-0000732712;Verizon;USA;Telekommunikation;
-sec-0000732717;AT&T;USA;Telekommunikation;
+https://www.apple.com/newsroom/rss-feed.rss;Apple;USA;Elektronik;
+https://news.microsoft.com/source/feed/;Microsoft;USA;Software;
+https://blog.google/rss/;Alphabet;USA;Internet;
+lei-ZXTILKJKG63JELOEG630;Amazon;USA;Onlinehandel;
+https://about.fb.com/news/feed/;Meta Platforms;USA;Internet;
+lei-54930043XZGB27CTOV49;Tesla;USA;Automobil;
+lei-549300WV6GIDOZJTV909;Broadcom;USA;Halbleiter;
+lei-5493000C01ZX7D35SD85;Berkshire Hathaway;USA;Beteiligungen;
+lei-8I5DZWZKVSZI1NUHU748;JPMorgan Chase;USA;Banken;
+lei-549300JZ4OKEHW3DPJ59;Visa;USA;Zahlungsverkehr;
+lei-AR5L2ODV9HN37376R084;Mastercard;USA;Zahlungsverkehr;
+lei-9DJT3UXIJIZJI4WXO774;Bank of America;USA;Banken;
+lei-784F5XWPLTWKTBV3E584;Goldman Sachs;USA;Banken;
+lei-IGJSJL3JD5P30I6NJZ34;Morgan Stanley;USA;Banken;
+lei-PBLD0EJDB5FWOLXP3B76;Wells Fargo;USA;Banken;
+lei-R4PP93JZOLY261QX3811;American Express;USA;Zahlungsverkehr;
+https://www.jnj.com/media-center/press-releases.rss;Johnson & Johnson;USA;Gesundheit;
+lei-FRDRIPF3EKNDJ2CQJL29;Eli Lilly;USA;Pharma;
+lei-765LHXWGK1KXCLTFYQ30;Pfizer;USA;Pharma;
+lei-FR5LCKFTG8054YNNRU85;AbbVie;USA;Pharma;
+lei-4YV9Y5M8S0BRK1RP0397;Merck & Co.;USA;Pharma;
+lei-549300GHBMY8T5GXDE41;UnitedHealth Group;USA;Gesundheit;
+lei-54930015RAQRRZ5ZGJ91;Vertex Pharmaceuticals;USA;Pharma;
+lei-62QBXGPJ34PQ72Z12S66;Amgen;USA;Biotechnologie;
+lei-WDJNR2L6D8RWOEB8T652;Texas Instruments;USA;Halbleiter;
+lei-H1J8DDZKZP6H7RWC0H53;Qualcomm;USA;Halbleiter;
+lei-B3DXGBC8GAIYWI2Z0172;Micron Technology;USA;Halbleiter;
+lei-549300LKFJ962MZ46593;Cisco Systems;USA;Netzwerktechnik;
+https://www.salesforce.com/news/feed/;Salesforce;USA;Software;
+lei-FU4LY2G4933NH2E1CP29;Adobe;USA;Software;
+lei-1Z4GXXU7ZHVWFCD8TV52;Oracle;USA;Software;
+https://blog.palantir.com/feed;Palantir;USA;Software;
+lei-549300Y7VHGU0I7CE873;Netflix;USA;Medien;
+https://thewaltdisneycompany.com/feed/;Walt Disney;USA;Medien;
+lei-Y87794H0US1R65VBXU25;Walmart;USA;Einzelhandel;
+lei-29DX7H14B9S6O3FD6V18;Costco;USA;Einzelhandel;
+lei-54930070NSV60J38I987;General Motors;USA;Automobil;
+lei-FJSUNZKFNQ5YPJ5OT455;PepsiCo;USA;Getränke;
+lei-2572IBTT8CCZW6AU4141;Procter & Gamble;USA;Konsumgüter;
+lei-UE2136O97NLB5BYP9H04;McDonald’s;USA;Gastronomie;
+lei-OQSJ1DU9TAOC51A47K68;Starbucks;USA;Gastronomie;
+lei-J3WHBG0MTS7O8ZVMDC91;Exxon Mobil;USA;Energie;
+lei-20S05OYHG0MQM4VUIC57;Ford Motor;USA;Automobil;
+lei-254900RHL9MEUS5NKX63;NextEra Energy;USA;Energie;
+lei-WRJR7GS4GTRECRRTVX92;Caterpillar;USA;Maschinenbau;
+lei-PWFTNG3EI0Y73OXWDH08;Deere & Company;USA;Maschinenbau;
+https://boeing.mediaroom.com/news-releases-statements?pagetemplate=rss;Boeing;USA;Luftfahrt;
+https://news.lockheedmartin.com/news-releases?pagetemplate=rss;Lockheed Martin;USA;Luftfahrt;
+lei-I07WOS4YJ0N7YRFE7309;RTX;USA;Luftfahrt;
+lei-3C7474T6CDKPR9K6YT90;GE Aerospace;USA;Luftfahrt;
+https://newsroom.ibm.com/announcements?pagetemplate=rss;IBM;USA;IT;
+lei-2S72QS2UO2OESLG6Y829;Verizon;USA;Telekommunikation;
+lei-549300Z40J86GGSTL398;AT&T;USA;Telekommunikation;
