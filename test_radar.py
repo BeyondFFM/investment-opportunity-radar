@@ -105,3 +105,24 @@ class InvestorRelations(unittest.TestCase):
         url='https://cdn.gea.com/reports/2026/q3/quarterly-report.pdf'
         raw=f'<a href="{url}">Q3</a><a href="/securedl/temp/2026-10-10-results.pdf">Q3</a>'
         self.assertEqual(list(issuer.parse('https://www.gea.com/',raw.encode(),'reports',dt.date(2027,1,1))),[url])
+
+class Alternatives(unittest.TestCase):
+    def test_separate_items(self):
+        import edgar
+        a=edgar.reduce_rows([(1,'Example',radar.TODAY,'0000000001-26-000055','2.02,9.01,8.01'),
+                              (1,'Example',radar.TODAY,'bad','1.01'),
+                              (1,'Example',radar.TODAY,'0000000001-26-000056','9.01')])
+        self.assertEqual(len(a[1]),1)
+        self.assertEqual(a[1][0][-1],'2.02')
+
+    def test_sitemap(self):
+        import extra
+        xml=b'<urlset><url><loc>https://www.rwe.com/en/press/rwe-ag/2026-12-10-test/</loc><lastmod>2026-12-25</lastmod></url></urlset>'
+        row=list(extra.candidates('RWE',extra.CHANNELS['RWE'][1],xml,None))
+        self.assertEqual(row[0][0],dt.date(2026,12,10))
+
+    def test_ids(self):
+        import json
+        mapping=json.loads(radar.Path('ciks.json').read_text())
+        self.assertEqual(len(set(mapping.values())),33)
+        self.assertTrue(all(radar.COUNTRY[k]=='USA' for k in mapping))

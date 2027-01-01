@@ -232,7 +232,7 @@ select{min-width:0;text-overflow:ellipsis}
  <summary><b>Quellenmonitor</b><span id="pulse">Prüfung ausstehend</span><span class="arrow">⌄</span></summary>
  <div class="healthPanel">
   <div id="metrics"></div>
-  <div id="spread"></div><small>Die Kennzahlen beziehen sich auf die Hauptquellen. Für GLEIF-Unternehmen werden zusätzlich Berichte und Nachrichten geprüft. Datumsangaben sind Hinweise aus Link oder Titel. „Ergebnisbeleg 2026“ ist ein fester Verweis mit Stand Januar 2027, kein automatischer Treffer. Direktlink bedeutet, dass kein datierter Beitrag erkannt wurde.</small>
+  <div id="spread"></div><small>Die Kennzahlen beziehen sich auf die Hauptquellen. Für GLEIF-Unternehmen werden zusätzlich Berichte und Nachrichten geprüft. Datumsangaben sind Hinweise aus Link oder Titel. „Ergebnisbeleg 2026“ ist ein fester Verweis mit Stand Januar 2027, kein automatischer Treffer. Direktlink bedeutet, dass kein datierter Beitrag erkannt wurde. Ergänzende SEC-Meldungen über <a href="https://huggingface.co/datasets/ZipLime/sec-8k-events" target="_blank" rel="noopener noreferrer">ZipLime</a> (Apache 2.0). 2.02 kennzeichnet Ergebnisse. Andere Abschnitte erfassen separate Unternehmensereignisse. Maßgeblich ist der Einreichungstag.</small>
   <div id="controls">
    <input type="search" id="lookup" aria-label="Überwachte Unternehmen suchen" placeholder="Unternehmen oder Land suchen">
    <select id="area" aria-label="Überwachte Region"><option value="">Alle Regionen</option><option>Deutschland</option><option>Übriges Europa</option><option>USA</option><option>DAX 40</option></select>
@@ -605,10 +605,12 @@ function showMonitor(){
     const box=add(td,'small','')
     const ref=add(box,'a','',label);ref.href=x.url;ref.target='_blank';ref.rel='noopener noreferrer'
     if(x.document){
-     const hit=add(box,'a','',' · '+(x.date.length===4?x.date:formatDate(x.date))+' ↗')
+     const hit=add(box,'a','',' · '+(x.via?x.via+' · ':'')+(x.date.length===4?x.date:formatDate(x.date))+' ↗')
      hit.href=x.document;hit.target='_blank';hit.rel='noopener noreferrer'
+     if(x.prior&&x.prior!=='Fund')add(box,'span','',' (Primärseite: '+x.prior+')')
     }else add(box,'span','',' · '+x.state)
    }
+   if(r.archiveError)add(td,'small','error','8-K-Archiv nicht verfügbar')
    if(r.reference){
     const fixed=add(add(td,'small',''),'a','','Ergebnisbeleg 2026 ↗')
     fixed.href=r.reference;fixed.target='_blank';fixed.rel='noopener noreferrer'
