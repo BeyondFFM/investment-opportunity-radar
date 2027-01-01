@@ -1,0 +1,56 @@
+{
+  "signals": [
+    {
+      "company": "Redwire",
+      "industry": "Raumfahrt",
+      "date": "2026-12-28",
+      "region": "USA",
+      "signal_type": "Lieferantenauswahl",
+      "summary": "Bordrechner für ESA-Mission",
+      "fact": "Redwire wurde für die Lieferung eines Bordrechners für eine ESA-Mission ausgewählt.",
+      "conclusion": "Der Einsatz kann als Referenz für weitere Raumfahrtprojekte dienen.",
+      "direction": "neutral",
+      "evidence_strength": "mittel",
+      "reasons": {
+        "evidence_strength": "Ein Unternehmensbeleg ohne unabhängige Bestätigung."
+      },
+      "sources": [
+        {
+          "id": "Q1",
+          "publisher": "Redwire",
+          "kind": "Unternehmensmeldung",
+          "title": "Lieferantenauswahl",
+          "url": "https://ir.rdw.com/news-events/press-releases/detail/258/redwire-selected-to-provide-onboard-computer-for-esas",
+          "date": "2026-12-28",
+          "accessed_at": "2027-01-01",
+          "fact_note": "Redwire nennt die Auswahl als Zulieferer für eine Wartungsmission im Orbit.",
+          "rights_status": "Keine Freigabe fremder Texte"
+        }
+      ],
+      "references": {
+        "fact": [
+          "Q1"
+        ],
+        "summary": [
+          "Q1"
+        ],
+        "conclusion": [
+          "Q1"
+        ],
+        "counterarguments": [
+          "Q1"
+        ],
+        "evidence_strength": [
+          "Q1"
+        ]
+      },
+      "counterarguments": [
+        "Die Auswahl allein belegt weder einen Folgeauftrag noch die erwartete Marge."
+      ],
+      "data_gaps": [
+        "Wie groß sind Auftragswert und Lieferumfang?"
+      ],
+      "notes": "Automatische Auswertung strukturierter Meldungen. Keine redaktionelle Einzelprüfung."
+    }
+  ]
+}
