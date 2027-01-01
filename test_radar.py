@@ -124,5 +124,12 @@ class Alternatives(unittest.TestCase):
     def test_ids(self):
         import json
         mapping=json.loads(radar.Path('ciks.json').read_text())
-        self.assertEqual(len(set(mapping.values())),33)
+        self.assertEqual(len(set(mapping.values())),34)
         self.assertTrue(all(radar.COUNTRY[k]=='USA' for k in mapping))
+
+    def test_feed_labels(self):
+        import feeds
+        self.assertEqual(feeds.topic('Qiagen','QIAGEN reports full Q3 2026 results'),'reports')
+        self.assertIsNone(feeds.topic('Bayer','Bayer will report Q3 results'))
+        self.assertIsNone(feeds.topic('Merck','Merck & Co. reports Q3 results'))
+        self.assertEqual(feeds.topic('Allianz','Allianz erhält eine Lizenz'),'news')
