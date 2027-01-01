@@ -1,0 +1,472 @@
+{
+  "signals": [
+    {
+      "company": "IONOS",
+      "industry": "Cloud",
+      "date": "2026-12-31",
+      "region": "Deutschland",
+      "signal_type": "Kapazitätsausbau",
+      "summary": "Mehr Rechenkapazität für KI",
+      "fact": "IONOS SE erweitert die Rechenkapazitäten für KI-Anwendungen.",
+      "conclusion": "Der Ausbau kann mehr Kundenlast abdecken. Für den Ertrag zählt die Auslastung nach Inbetriebnahme.",
+      "direction": "neutral",
+      "evidence_strength": "mittel",
+      "reasons": {
+        "evidence_strength": "Ein Unternehmensbeleg ohne unabhängige Bestätigung."
+      },
+      "sources": [
+        {
+          "id": "Q1",
+          "publisher": "IONOS SE",
+          "kind": "Unternehmensmeldung via RSS",
+          "title": "Kapazitätsausbau",
+          "url": "https://www.presseportal.de/pm/160685/6418620",
+          "date": "2026-12-31",
+          "accessed_at": "2027-01-01",
+          "fact_note": "Mehr Rechenkapazität für KI",
+          "rights_status": "Keine Freigabe fremder Texte"
+        }
+      ],
+      "references": {
+        "fact": [
+          "Q1"
+        ],
+        "summary": [
+          "Q1"
+        ],
+        "conclusion": [
+          "Q1"
+        ],
+        "counterarguments": [
+          "Q1"
+        ],
+        "evidence_strength": [
+          "Q1"
+        ]
+      },
+      "counterarguments": [
+        "Zusätzliche Hardware bindet vorab Kapital."
+      ],
+      "data_gaps": [
+        "Wie viel der Kapazität ist bereits gebucht?"
+      ],
+      "notes": "Automatische Auswertung der Unternehmensmeldung. Keine redaktionelle Einzelprüfung."
+    },
+    {
+      "company": "ASSA ABLOY",
+      "industry": "Sicherheitstechnik",
+      "date": "2026-12-29",
+      "region": "Schweden",
+      "signal_type": "Sonderbelastung",
+      "summary": "Einmalkosten von 500 Mio. SEK",
+      "fact": "ASSA ABLOY meldet einen Einmalaufwand von 500 Mio. SEK.",
+      "conclusion": "Der Aufwand belastet das ausgewiesene Ergebnis. Für den Vergleich mit Vorperioden sollte er getrennt betrachtet werden.",
+      "direction": "negative",
+      "evidence_strength": "mittel",
+      "reasons": {
+        "evidence_strength": "Ein Unternehmensbeleg ohne unabhängige Bestätigung."
+      },
+      "sources": [
+        {
+          "id": "Q1",
+          "publisher": "ASSA ABLOY",
+          "kind": "Unternehmensmeldung via RSS",
+          "title": "Sonderbelastung",
+          "url": "https://news.cision.com/assa-abloy/r/assa-abloy-reports-one-off-costs-of-msek-500-in-global-technologies-division,c4441784",
+          "date": "2026-12-29",
+          "accessed_at": "2027-01-01",
+          "fact_note": "Einmalkosten von 500 Mio. SEK",
+          "rights_status": "Keine Freigabe fremder Texte"
+        }
+      ],
+      "references": {
+        "fact": [
+          "Q1"
+        ],
+        "summary": [
+          "Q1"
+        ],
+        "conclusion": [
+          "Q1"
+        ],
+        "counterarguments": [
+          "Q1"
+        ],
+        "evidence_strength": [
+          "Q1"
+        ]
+      },
+      "counterarguments": [
+        "Ein Teil der Belastung kann zahlungsunwirksam sein."
+      ],
+      "data_gaps": [
+        "Wie hoch ist der tatsächliche Mittelabfluss?"
+      ],
+      "notes": "Automatische Auswertung der Unternehmensmeldung. Keine redaktionelle Einzelprüfung."
+    },
+    {
+      "company": "ASSA ABLOY",
+      "industry": "Sicherheitstechnik",
+      "date": "2026-12-29",
+      "region": "Schweden",
+      "signal_type": "Veräußerung",
+      "summary": "Verkauf vollzogen",
+      "fact": "ASSA ABLOY meldet den Vollzug einer Veräußerung.",
+      "conclusion": "Einmalerlös und wegfallende laufende Erträge sind getrennt zu betrachten.",
+      "direction": "neutral",
+      "evidence_strength": "mittel",
+      "reasons": {
+        "evidence_strength": "Ein Unternehmensbeleg ohne unabhängige Bestätigung."
+      },
+      "sources": [
+        {
+          "id": "Q1",
+          "publisher": "ASSA ABLOY",
+          "kind": "Unternehmensmeldung via RSS",
+          "title": "Veräußerung",
+          "url": "https://news.cision.com/assa-abloy/r/assa-abloy-s-sale-of-pki-business-unit-to-vista-equity-partners-completed,c4441782",
+          "date": "2026-12-29",
+          "accessed_at": "2027-01-01",
+          "fact_note": "Verkauf vollzogen",
+          "rights_status": "Keine Freigabe fremder Texte"
+        }
+      ],
+      "references": {
+        "fact": [
+          "Q1"
+        ],
+        "summary": [
+          "Q1"
+        ],
+        "conclusion": [
+          "Q1"
+        ],
+        "counterarguments": [
+          "Q1"
+        ],
+        "evidence_strength": [
+          "Q1"
+        ]
+      },
+      "counterarguments": [
+        "Der Erlös kann für Schuldenabbau zur Verfügung stehen."
+      ],
+      "data_gaps": [
+        "Wie hoch ist der Nettozufluss nach Kosten?"
+      ],
+      "notes": "Automatische Auswertung der Unternehmensmeldung. Keine redaktionelle Einzelprüfung."
+    },
+    {
+      "company": "Skanska",
+      "industry": "Bau",
+      "date": "2026-12-29",
+      "region": "Schweden",
+      "signal_type": "Auftrag",
+      "summary": "Brücke · 57 Mio. USD",
+      "fact": "Skanska beziffert den Auftragswert auf 57 Mio. USD (Brücke).",
+      "conclusion": "Das Projekt stützt die Auslastung. Für den Jahresumsatz ist der Anteil der im Geschäftsjahr erbrachten Leistungen entscheidend.",
+      "direction": "neutral",
+      "evidence_strength": "mittel",
+      "reasons": {
+        "evidence_strength": "Ein Unternehmensbeleg ohne unabhängige Bestätigung."
+      },
+      "sources": [
+        {
+          "id": "Q1",
+          "publisher": "Skanska",
+          "kind": "Unternehmensmeldung via RSS",
+          "title": "Auftrag",
+          "url": "https://news.cision.com/skanska/r/skanska-to-replace-market-street-bridge-at-santa-ana-river-in-riverside--california--for-usd-57m--ab,c4441411",
+          "date": "2026-12-29",
+          "accessed_at": "2027-01-01",
+          "fact_note": "Brücke · 57 Mio. USD",
+          "rights_status": "Keine Freigabe fremder Texte"
+        }
+      ],
+      "references": {
+        "fact": [
+          "Q1"
+        ],
+        "summary": [
+          "Q1"
+        ],
+        "conclusion": [
+          "Q1"
+        ],
+        "counterarguments": [
+          "Q1"
+        ],
+        "evidence_strength": [
+          "Q1"
+        ]
+      },
+      "counterarguments": [
+        "Steigende Bau- und Materialkosten können die Marge belasten."
+      ],
+      "data_gaps": [
+        "Wie sind Preisänderungen und Teilabnahmen geregelt?"
+      ],
+      "notes": "Automatische Auswertung der Unternehmensmeldung. Keine redaktionelle Einzelprüfung."
+    },
+    {
+      "company": "Skanska",
+      "industry": "Bau",
+      "date": "2026-12-28",
+      "region": "Schweden",
+      "signal_type": "Auftrag",
+      "summary": "Forschungsgebäude · 70 Mio. USD",
+      "fact": "Skanska beziffert den Auftragswert auf 70 Mio. USD (Forschungsgebäude).",
+      "conclusion": "Das Projekt stützt die Auslastung. Für den Jahresumsatz ist der Anteil der im Geschäftsjahr erbrachten Leistungen entscheidend.",
+      "direction": "neutral",
+      "evidence_strength": "mittel",
+      "reasons": {
+        "evidence_strength": "Ein Unternehmensbeleg ohne unabhängige Bestätigung."
+      },
+      "sources": [
+        {
+          "id": "Q1",
+          "publisher": "Skanska",
+          "kind": "Unternehmensmeldung via RSS",
+          "title": "Auftrag",
+          "url": "https://news.cision.com/skanska/r/skanska-builds-a-new-stem-facility-with-repeat-client-in-cincinnati--ohio--usa--for-usd-70m--about-s,c4441340",
+          "date": "2026-12-28",
+          "accessed_at": "2027-01-01",
+          "fact_note": "Forschungsgebäude · 70 Mio. USD",
+          "rights_status": "Keine Freigabe fremder Texte"
+        }
+      ],
+      "references": {
+        "fact": [
+          "Q1"
+        ],
+        "summary": [
+          "Q1"
+        ],
+        "conclusion": [
+          "Q1"
+        ],
+        "counterarguments": [
+          "Q1"
+        ],
+        "evidence_strength": [
+          "Q1"
+        ]
+      },
+      "counterarguments": [
+        "Steigende Bau- und Materialkosten können die Marge belasten."
+      ],
+      "data_gaps": [
+        "Wie sind Preisänderungen und Teilabnahmen geregelt?"
+      ],
+      "notes": "Automatische Auswertung der Unternehmensmeldung. Keine redaktionelle Einzelprüfung."
+    },
+    {
+      "company": "Ericsson",
+      "industry": "Telekommunikation",
+      "date": "2026-12-28",
+      "region": "Schweden",
+      "signal_type": "Aktienrückkauf",
+      "summary": "Rückkauf · eigene Aktien",
+      "fact": "Ericsson meldet den Rückkauf von eigene Aktien.",
+      "conclusion": "Der Rückkauf bindet Liquidität. Erst die Entwicklung der ausstehenden Aktien zeigt den Nettoeffekt.",
+      "direction": "neutral",
+      "evidence_strength": "mittel",
+      "reasons": {
+        "evidence_strength": "Ein Unternehmensbeleg ohne unabhängige Bestätigung."
+      },
+      "sources": [
+        {
+          "id": "Q1",
+          "publisher": "Ericsson",
+          "kind": "Unternehmensmeldung via RSS",
+          "title": "Aktienrückkauf",
+          "url": "https://news.cision.com/ericsson/r/share-buybacks-in-ericsson-during-the-period-december-21---december-25--2026,c4440678",
+          "date": "2026-12-28",
+          "accessed_at": "2027-01-01",
+          "fact_note": "Rückkauf · eigene Aktien",
+          "rights_status": "Keine Freigabe fremder Texte"
+        }
+      ],
+      "references": {
+        "fact": [
+          "Q1"
+        ],
+        "summary": [
+          "Q1"
+        ],
+        "conclusion": [
+          "Q1"
+        ],
+        "counterarguments": [
+          "Q1"
+        ],
+        "evidence_strength": [
+          "Q1"
+        ]
+      },
+      "counterarguments": [
+        "Die Aktien könnten später für Vergütungsprogramme verwendet werden."
+      ],
+      "data_gaps": [
+        "Wie viele Aktien werden eingezogen?"
+      ],
+      "notes": "Automatische Auswertung der Unternehmensmeldung. Keine redaktionelle Einzelprüfung."
+    },
+    {
+      "company": "Essity",
+      "industry": "Hygiene",
+      "date": "2026-12-28",
+      "region": "Schweden",
+      "signal_type": "Aktienrückkauf",
+      "summary": "Rückkauf · 50.206 Aktien",
+      "fact": "Essity meldet den Rückkauf von 50.206 Aktien.",
+      "conclusion": "Der Rückkauf bindet Liquidität. Erst die Entwicklung der ausstehenden Aktien zeigt den Nettoeffekt.",
+      "direction": "neutral",
+      "evidence_strength": "mittel",
+      "reasons": {
+        "evidence_strength": "Ein Unternehmensbeleg ohne unabhängige Bestätigung."
+      },
+      "sources": [
+        {
+          "id": "Q1",
+          "publisher": "Essity",
+          "kind": "Unternehmensmeldung via RSS",
+          "title": "Aktienrückkauf",
+          "url": "https://news.cision.com/essity/r/buyback-of-class-b-shares-in-essity-during-week-52--2026,c4441266",
+          "date": "2026-12-28",
+          "accessed_at": "2027-01-01",
+          "fact_note": "Rückkauf · 50.206 Aktien",
+          "rights_status": "Keine Freigabe fremder Texte"
+        }
+      ],
+      "references": {
+        "fact": [
+          "Q1"
+        ],
+        "summary": [
+          "Q1"
+        ],
+        "conclusion": [
+          "Q1"
+        ],
+        "counterarguments": [
+          "Q1"
+        ],
+        "evidence_strength": [
+          "Q1"
+        ]
+      },
+      "counterarguments": [
+        "Die Aktien könnten später für Vergütungsprogramme verwendet werden."
+      ],
+      "data_gaps": [
+        "Wie viele Aktien werden eingezogen?"
+      ],
+      "notes": "Automatische Auswertung der Unternehmensmeldung. Keine redaktionelle Einzelprüfung."
+    },
+    {
+      "company": "Citycon",
+      "industry": "Immobilien",
+      "date": "2026-12-30",
+      "region": "Finnland",
+      "signal_type": "Verkaufsabbruch",
+      "summary": "Geplanter Verkauf entfällt",
+      "fact": "Citycon meldet, dass ein geplanter Verkauf nicht zustande kommt.",
+      "conclusion": "Der bislang vorgesehene Mittelzufluss aus dem Verkauf entfällt. Das kann die Tilgung von Schulden verzögern.",
+      "direction": "negative",
+      "evidence_strength": "mittel",
+      "reasons": {
+        "evidence_strength": "Ein Unternehmensbeleg ohne unabhängige Bestätigung."
+      },
+      "sources": [
+        {
+          "id": "Q1",
+          "publisher": "Citycon",
+          "kind": "Unternehmensmeldung via RSS",
+          "title": "Verkaufsabbruch",
+          "url": "https://news.cision.com/citycon-oyj/r/inside-information--citycon-s-divestment-of-three-shopping-centers-in-finland-will-not-be-completed,c4441976",
+          "date": "2026-12-30",
+          "accessed_at": "2027-01-01",
+          "fact_note": "Geplanter Verkauf entfällt",
+          "rights_status": "Keine Freigabe fremder Texte"
+        }
+      ],
+      "references": {
+        "fact": [
+          "Q1"
+        ],
+        "summary": [
+          "Q1"
+        ],
+        "conclusion": [
+          "Q1"
+        ],
+        "counterarguments": [
+          "Q1"
+        ],
+        "evidence_strength": [
+          "Q1"
+        ]
+      },
+      "counterarguments": [
+        "Die betroffenen Vermögenswerte können weiterhin Erträge liefern."
+      ],
+      "data_gaps": [
+        "Gibt es einen Ersatzkäufer und welche Finanzierung wird bis dahin benötigt?"
+      ],
+      "notes": "Automatische Auswertung der Unternehmensmeldung. Keine redaktionelle Einzelprüfung."
+    },
+    {
+      "company": "YIT",
+      "industry": "Bau",
+      "date": "2026-12-30",
+      "region": "Finnland",
+      "signal_type": "Auftrag",
+      "summary": "Rechenzentrum · 290 Mio. EUR",
+      "fact": "YIT beziffert den Auftragswert auf 290 Mio. EUR (Rechenzentrum).",
+      "conclusion": "Das Projekt stützt die Auslastung. Für den Jahresumsatz ist der Anteil der im Geschäftsjahr erbrachten Leistungen entscheidend.",
+      "direction": "neutral",
+      "evidence_strength": "mittel",
+      "reasons": {
+        "evidence_strength": "Ein Unternehmensbeleg ohne unabhängige Bestätigung."
+      },
+      "sources": [
+        {
+          "id": "Q1",
+          "publisher": "YIT",
+          "kind": "Unternehmensmeldung via RSS",
+          "title": "Auftrag",
+          "url": "https://news.cision.com/yit-oyj/r/yit-to-build-third-data-center-for-atnorth-at-the-fin04-campus-in-kouvola---value-to-yit-eur-290-mil,c4431113",
+          "date": "2026-12-30",
+          "accessed_at": "2027-01-01",
+          "fact_note": "Rechenzentrum · 290 Mio. EUR",
+          "rights_status": "Keine Freigabe fremder Texte"
+        }
+      ],
+      "references": {
+        "fact": [
+          "Q1"
+        ],
+        "summary": [
+          "Q1"
+        ],
+        "conclusion": [
+          "Q1"
+        ],
+        "counterarguments": [
+          "Q1"
+        ],
+        "evidence_strength": [
+          "Q1"
+        ]
+      },
+      "counterarguments": [
+        "Steigende Bau- und Materialkosten können die Marge belasten."
+      ],
+      "data_gaps": [
+        "Wie sind Preisänderungen und Teilabnahmen geregelt?"
+      ],
+      "notes": "Automatische Auswertung der Unternehmensmeldung. Keine redaktionelle Einzelprüfung."
+    }
+  ]
+}
