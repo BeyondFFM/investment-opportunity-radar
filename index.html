@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investment Opportunity Radar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{width:min(1160px,91%);margin:auto}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap,.row,.tools,.brand,.meta,.actions{display:flex;align-items:center;gap:12px}
+header .wrap,.row{justify-content:space-between}
+header .wrap{padding:18px 0}
+.brand{font-size:18px;letter-spacing:-.6px;font-weight:680;line-height:1.15}
+.brand svg{color:var(--accent);width:38px;height:38px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;height:42px;padding:0 15px;font-size:14px}
+button,select,summary{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:570}
+button:hover,select:hover,input:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#import{background:var(--accent);border-color:transparent;color:var(--on)}
+#import:hover{filter:brightness(1.09)}
+h1,h2,h3,p{margin:0}
+a{color:var(--accent)}
+ul{padding-left:18px;margin:0}
+li+li,.nested+.nested{margin-top:5px}
+article{overflow-wrap:anywhere;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px;align-items:start;padding-bottom:60px}
+.meta{flex-wrap:wrap;font-size:13px;color:var(--muted)}
+#status:not(:empty){padding:12px 0}
+:root{color-scheme:dark;--bg:#060e20;--panel:#101d35;--line:#253958;--ink:#f3f7ff;--muted:#a5badb;--accent:#56dfff;--on:#031932}
+body{background:radial-gradient(ellipse at 70% 0,#102854,transparent 65%),var(--bg);min-height:100vh}
+header{background:#081328}
+#online{color:#b4c6df;font-size:12px;margin-left:auto;margin-right:14px}
+#online:before,.badge:before{content:'';display:inline-block;width:6px;height:6px;border-radius:100%;margin-right:7px;background:currentColor;box-shadow:0 0 10px currentColor;vertical-align:2px}
+#online:before{color:#43efbb}
+#online.off:before{color:#ff7498}
+.hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid #295293;border-radius:22px;margin:28px 0;background:linear-gradient(112deg,#112348 10%,#102d61 75%,#091e43);padding:30px 34px}
+.hero:before{content:'';position:absolute;inset:0;background:radial-gradient(#438aff66 1px,transparent 1px) 0 0/14px 14px;mask-image:linear-gradient(90deg,transparent 25%,black);z-index:-2}
+#radar{position:absolute;width:480px;height:480px;right:-6px;top:50%;transform:translateY(-50%);z-index:-1;background:radial-gradient(circle,#1e77fc55,transparent 70%)}
+#radar:before{content:'';position:absolute;inset:12%;border-radius:50%;background:conic-gradient(from 330deg,transparent,#00ccff09 20deg,#00d9ff77 87deg,#acffff 88deg,transparent 88.5deg)}
+#radar svg{width:100%;height:100%;stroke:#4aaaff66;stroke-width:1}
+.caption,.eyebrow{font:600 10.5px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:1.35px;color:var(--muted)}
+.eyebrow{color:var(--accent);letter-spacing:2px}
+h1{font-size:clamp(28px,4vw,46px);letter-spacing:-.045em;line-height:1.2;margin:7px 0 24px}
+#stats{display:flex;gap:8px;flex-wrap:wrap}
+.positive{--tone:#43efbb}.neutral{--tone:#75baff}.negative{--tone:#ff809c}
+#stats button{flex-direction:column;align-items:flex-start;height:auto;gap:1px;min-width:106px;background:#071834a6;border-color:#4466a0a6;padding:10px 15px;color:var(--tone,var(--accent));font-size:13px}
+#stats b{font-size:26px;line-height:1.2;color:white;font-variant-numeric:tabular-nums}
+#stats button[aria-pressed=true],#stats button:hover{border-color:currentColor;background:#143967}
+h2{font-size:23px;letter-spacing:-.7px}
+#count{font-size:13px;color:var(--muted);font-weight:450;letter-spacing:0;margin-left:9px}
+.row{margin-bottom:16px;flex-wrap:wrap}
+.search{position:relative;flex:1}
+.search svg{position:absolute;top:12px;left:13px;color:var(--muted)}
+input{padding-left:40px;width:100%;min-width:240px}
+input::placeholder{color:var(--muted)}
+#board{grid-template-columns:repeat(auto-fill,minmax(min(100%,324px),1fr));gap:14px}
+article{border-radius:14px;padding:18px 19px;background:linear-gradient(125deg,#142645,#0e1b34);box-shadow:0 8px 18px #02081730}
+article:hover{border-color:#406092}
+.meta{gap:9px;font-size:12px}
+.badge{color:var(--tone,var(--muted));background:color-mix(in srgb,currentColor 11%,transparent);padding:3px 9px;border-radius:7px;font-weight:600}
+.strength{display:inline-flex;align-items:center;gap:4px;color:#bed3ef;font-size:10.5px}
+.bars{display:inline-flex;align-items:flex-end;gap:2px}
+.bars i{width:4px;height:5px;border-radius:1px;background:#425775}
+.bars i:nth-child(2){height:8px}
+.bars i:nth-child(3){height:11px}
+.bars .lit{background:var(--accent)}
+article .strength{position:relative;z-index:1;cursor:pointer}
+time{margin-left:auto;font-variant-numeric:tabular-nums}
+h3{font-size:18px;line-height:1.28;letter-spacing:-.35px;margin:15px 0 5px}
+.info{font-size:12px;color:var(--muted)}
+.field{margin-top:13px;font-size:14px;color:#dfebff;white-space:pre-line}
+.caption{margin-bottom:4px;color:#91aad2}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:0 10px}
+@media(max-width:980px){#radar{right:-95px;opacity:.75}#online{display:none}}
+@media(max-width:760px){
+.hero{padding:22px 16px;margin:18px 0}
+#radar{width:300px;height:300px;right:-95px;top:30%;opacity:.6}
+#stats{gap:5px}
+#stats button{flex:1;min-width:0;padding:8px 5px;font-size:11px;align-items:center}
+#stats b{font-size:21px}
+.tools{width:100%;gap:6px}input{min-width:0}select{padding:0 5px;max-width:45%}
+header .wrap{flex-wrap:wrap;padding:14px 0}.brand{font-size:16px}.actions{gap:6px}.actions button{font-size:12px;padding:0 10px;height:36px}
+}
+
+header .wrap{padding:10px 0}
+.hero{margin:14px 0;padding:13px 18px;border-radius:15px;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:22px}
+h1{font-size:25px;margin:2px 0 0}
+#stats{grid-column:2;grid-row:1/3;flex-wrap:nowrap}
+#stats button{min-width:76px;padding:5px 10px;font-size:12px}
+#stats b{font-size:18px}
+#radar{width:260px;height:260px;right:-24px}
+.row{margin-bottom:10px}
+h2{font-size:19px}
+#board{grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:8px;padding-bottom:16px}
+article{height:106px;padding:5px 10px;border-radius:10px;position:relative}
+article:hover,article:focus-within{border-color:var(--accent)}
+article .meta{flex-wrap:nowrap;gap:6px;font-size:11px}
+article .badge{padding:1px 5px}
+article h3,article .info,article .type{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+article h3{font-size:14px;margin:3px 0 0}
+article .info{font-size:11px;line-height:15px}
+.keyline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:17px;color:#eff6ff;margin-top:1px}
+.open{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;align-items:end;justify-content:space-between;padding:0 10px 4px;font-size:11.5px;color:var(--accent)}
+.open:after{content:'↗';font-size:14px;line-height:16px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid #406092;border-radius:16px;width:min(560px,94vw);padding:22px;overflow-wrap:anywhere;max-height:85vh}
+dialog::backdrop{background:#020817cc;backdrop-filter:blur(4px)}
+dialog button{float:right;margin-left:12px;height:32px;padding:0 10px}
+dialog h3{clear:both}
+@media(max-width:820px){
+.wrap{width:94%}
+.hero{column-gap:12px;padding:12px}
+.tools{width:auto;flex:1;max-width:720px}
+input,select{height:36px;font-size:13px}
+.search svg{top:9px}
+}
+@media(max-width:640px){
+.hero{display:block}
+#stats{margin-top:8px}
+#stats button{min-width:0;padding:4px;font-size:11px}
+.tools{flex-basis:100%;max-width:none}
+}
+select.active{border-color:var(--accent);color:var(--accent)}
+@media(max-width:980px){
+ .tools{flex:1;gap:6px}
+ input{min-width:0}
+ select{font-size:13px;padding:0 6px}
+}
+@media(min-width:711px) and (max-width:980px){
+ .tools{flex-basis:100%;max-width:none}
+ .row{gap:6px}
+}
+@media(max-width:710px){
+ .tools{display:grid;grid-template-columns:1fr 1fr;flex-basis:100%;max-width:none}
+ .search{grid-column:1/-1}
+ select{width:100%;max-width:none}
+}
+select{min-width:0;text-overflow:ellipsis}
+@media(min-width:711px){
+ .row{display:grid;grid-template-columns:1.08fr 1.12fr 1fr 1fr 1.55fr;gap:8px 6px}
+ .tools{display:contents}
+ .row h2{grid-column:1;font-size:16px;white-space:nowrap}
+ #count{margin-left:5px;font-size:11px}
+ #period{grid-column:4;grid-row:1}
+ .search{grid-column:2;min-width:0}
+ .search input{min-width:0}
+ #resetFilters{grid-column:3;grid-row:1}
+ #sort{grid-column:5;grid-row:1}
+ select{width:100%;max-width:none;padding:0 4px}
+}
+
+@media(min-width:711px) and (max-width:820px){select{font-size:12px;padding:0 2px}}
+#range:not([hidden]){display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;color:var(--muted);font-size:13px}
+#range input{width:auto;min-width:0;padding:0 7px;margin-left:5px;height:34px}
+#warning{color:#ffabb9}
+#resetFilters{color:var(--accent);border-color:#32648a;padding:0 4px;gap:4px;font-size:12px}
+#resetFilters:hover{background:#18395a;border-color:var(--accent)}
+#resetFilters svg{position:static;width:15px;height:15px}
+@media(max-width:710px){#resetFilters{justify-self:end;grid-column:2;grid-row:1;padding:0 10px}}
+#detail{padding:0;width:min(940px,96vw);max-height:94dvh;background:#09152c;border:1px solid #365783;box-shadow:0 30px 100px #0009;border-radius:18px}
+#detail form{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:10px 16px;background:#102242;border-bottom:1px solid var(--line)}
+#detail form strong{margin-right:auto;letter-spacing:1.6px;color:var(--accent);font-size:11px}
+#detail button{float:none;margin:0;font-size:13px}
+#detail button:disabled{opacity:.35}
+#body{padding:18px;font-size:14px}
+#detail h3{font-size:23px;margin:6px 0}
+#detail .lead{font-size:16px;color:#b1eaff;font-weight:600;margin:6px 0 14px}
+#detail .audit{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start}
+#detail section{border:1px solid var(--line);border-radius:12px;background:#101f39;padding:14px;margin-bottom:12px}
+#detail h4{font-size:14px;margin:0 0 9px;color:#eff6ff}
+#detail .caption{margin:12px 0 4px;color:#83cfff}
+#detail .risk{border-color:#674355;background:linear-gradient(130deg,#291f36,#111e35)}
+#detail .risk h4{color:#ffa798}
+#detail .ref{display:inline-flex;color:var(--accent);background:#193952;padding:0 6px;height:22px;font-size:11px;margin:4px 4px 0 0;border-radius:5px}
+#detail details{border-top:1px solid #304466;margin-top:10px;padding-top:9px;scroll-margin-top:70px}
+#detail summary{cursor:pointer;font-size:13px;font-weight:600;color:#99dfff}
+#detail details p,#detail .sub{font-size:12px;color:#b7c9e6;margin:5px 0}
+#detail .result{font-weight:600;color:#ffd29b;margin-top:10px}
+#detail .grade{display:inline-block;background:#153e50;color:#87edff;border-radius:6px;padding:2px 9px;margin-left:6px}
+#detail .foot{font-size:12px;color:#b6cae9}
+@media(max-width:620px){#detail .audit{display:block}#body{padding:12px}#detail form{padding:8px}#detail form strong{letter-spacing:0}}
+#detail .sourceLine{display:flex;justify-content:space-between;gap:7px;font-size:12px;margin:6px 0}
+#detail .sourceLine span:first-child{flex:none;color:#a7bedf}
+#detail .sourceLine span:last-child{text-align:right}
+#detail .note{border-left:2px solid #56dfff;padding-left:9px;margin:6px 0 12px;font-size:13px}
+#detail .direct{display:inline-block;margin-top:8px;font-size:13px}
+.edition{color:var(--accent);font-size:13px}#status{font-size:13px;color:var(--muted)}.hero{margin-top:0}</style>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="11"/><path d="M20 20L34 6" stroke-width="3"/><circle cx="20" cy="20" r="3" fill="currentColor"/><circle cx="11" cy="26" r="2" fill="currentColor"/></svg>Investment Opportunity Radar</div>
+<span class="edition">Stand 01.01.2027</span>
+</div></header>
+<main class="wrap">
+<p id="status">Unternehmensmeldungen aus Dezember 2026 · Eigene Einschätzungen zur Geschäftsentwicklung · Keine Anlageempfehlungen oder Live-Daten</p>
+<section class="hero">
+<div id="radar" aria-hidden="true"><svg viewBox="-240 -240 480 480">
+<circle r="225" stroke-dasharray="1 9" stroke-width="6"/><circle r="210"/><circle r="182" style="stroke:#4bcaff99"/><circle r="145" stroke-dasharray="3 5"/><circle r="110"/><circle r="76"/><circle r="37"/>
+<path d="M-225 0H225M0-225V225M-159-159L159 159M159-159L-159 159"/>
+<g style="stroke:#5ffaff;filter:drop-shadow(0 0 6px cyan)"><circle r="5" fill="#adffff"/><circle r="13"/><circle cx="92" cy="-61" r="5" fill="cyan"/><circle cx="92" cy="-61" r="13"/><circle cx="-62" cy="42" r="3" fill="cyan"/><circle cx="130" cy="67" r="3" fill="cyan"/></g>
+</svg></div>
+<div class="eyebrow">Marktbeobachtung</div><h1>Signalradar</h1>
+<div id="stats" aria-label="Nach Richtung filtern"></div>
+</section>
+<div class="row"><h2>Signale<span id="count"></span></h2>
+<div class="tools"><label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="search" type="search" aria-label="Signale durchsuchen" placeholder="Suchen …"></label>
+<select id="direction" aria-label="Richtung"><option value="">Alle Richtungen</option><option value="positive">Positiv</option><option value="neutral">Neutral</option><option value="negative">Negativ</option></select>
+<select id="strength" aria-label="Belegstärke">
+<option value="">Alle Belegstärken</option>
+<option value="3">Hoch</option><option value="2">Mittel</option><option value="1">Gering</option>
+</select>
+<select id="industry" aria-label="Branche"><option value="">Alle Branchen</option></select>
+<select id="region" aria-label="Region"><option value="">Alle Regionen</option></select>
+<select id="signal_type" aria-label="Signaltyp"><option value="">Alle Signaltypen</option></select>
+<select id="period" aria-label="Zeitraum" title="Zeitraum nach Signaldatum">
+<option value="">Alle Zeiträume</option>
+<option value="1">Heute</option>
+<option value="7">Letzte 7 Tage</option>
+<option value="30">Letzte 30 Tage</option>
+<option value="90">Letzte 90 Tage</option>
+<option value="custom">Von / Bis</option>
+</select>
+<select id="sort" aria-label="Sortierung" title="Signale sortieren">
+<option value="new">Neueste zuerst</option>
+<option value="old">Älteste zuerst</option>
+<option value="strong">Stärkste Belege zuerst</option>
+<option value="weak">Schwächste Belege zuerst</option>
+</select>
+<button id="resetFilters" type="button" title="Suche, Filter und Sortierung zurücksetzen">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Zurücksetzen</button></div></div>
+<div id="range" hidden>
+<label>Von<input type="date" id="from"></label>
+<label>Bis<input type="date" id="until"></label>
+<span id="warning" role="status"></span>
+</div>
+<section id="board"></section>
+</main>
+<dialog id="detail" aria-labelledby="name"><form method="dialog"><strong>EVIDENCE BOARD</strong><span id="position"></span><button type="button" id="prev" aria-label="Vorheriges Signal">←</button><button type="button" id="next" aria-label="Nächstes Signal">→</button><button aria-label="Schließen">✕</button></form><div id="body"></div></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const rows=[{"date": "2026-12-31", "company": "A.H.T. Syngas Technology", "region": "Niederlande", "industry": "Energietechnik", "signal_type": "Kapitalerhöhung", "direction": "negative", "summary": "Bis zu 1,1 Mio. neue Aktien", "fact": "Der Vorstand plant, Darlehen und Wandelanleihen ohne Bezugsrecht der Altaktionäre in bis zu 1,1 Mio. Aktien zu je 1 Euro umzuwandeln.", "conclusion": "Bei vollständiger Umsetzung würden Forderungen im Ausgabewert von 1,1 Mio. Euro in Eigenkapital übergehen. Die Beteiligungsquote der bisherigen Aktionäre sinkt, ohne dass dadurch neues Bargeld zufließt.", "counterarguments": ["Der Abbau von Schulden kann künftige Zahlungsverpflichtungen verringern."], "data_gaps": ["Wie viele Aktien werden tatsächlich ausgegeben und wie stark sinkt die Zinslast?"], "sources": [{"id": "Q1", "publisher": "A.H.T. Syngas Technology", "title": "Beschluss zur Schuldenumwandlung", "kind": "Emittentenmeldung über EQS", "url": "https://www.finanznachrichten.de/nachrichten-2026-12/70496547-eqs-adhoc-a-h-t-syngas-technology-n-v-a-h-t-syngas-technology-plant-ausgabe-von-bis-zu-1-100-000-stueck-neuer-aktien-im-wege-einer-umwandlung-von-022.htm", "date": "2026-12-31", "accessed_at": "2027-01-01", "rights_status": "Prüfung offen", "fact_note": "Obergrenze 1.100.000 Stück zu 1 EUR. Geplant ist ein Tausch bestehender Finanzierungen gegen Aktien."}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Direkte Mitteilung von A.H.T. Syngas Technology. Keine unabhängige zweite Bestätigung im Bericht. Die Einordnung ist eine eigene Einschätzung."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Wochenradar 2027-01-01 · Veröffentlichungsfenster 26.12.2026 bis 01.01.2027. Richtung bezeichnet die erwartete Wirkung auf das Unternehmen oder seine Aktionäre. Keine Kursprognose."}, {"date": "2026-12-30", "company": "Raiffeisen Bank International", "region": "Österreich", "industry": "Banken", "signal_type": "Sondereffekt", "direction": "positive", "summary": "2,57 Mrd. € Einmalgewinn erwartet", "fact": "RBI erwartet für das vierte Quartal 2026 aus dem Rasperia-Komplex rund 2,57 Mrd. Euro einmaligen Gewinn. Die externe Prüfung steht aus.", "conclusion": "Der von RBI erwartete Effekt von 220 Basispunkten auf die harte Kernkapitalquote ohne Russland entspricht 2,2 Prozentpunkten. Das stärkt voraussichtlich den Kapitalpuffer.", "counterarguments": ["Der Betrag ist kein Maß für die laufende Ertragskraft. Erwartete Verwertungserlöse sind Teil der Rechnung."], "data_gaps": ["Welchen Effekt bestätigen Abschlussprüfung und endgültige Verwertung?"], "sources": [{"id": "Q1", "publisher": "Raiffeisen Bank International", "title": "Rasperia und Kapitalquote", "kind": "Ad-hoc-Mitteilung", "url": "https://www.rbinternational.com/en/investors/news/ad-hoc-releases/rasperia-impact.html", "date": "2026-12-30", "accessed_at": "2027-01-01", "rights_status": "Prüfung offen", "fact_note": "RBI kalkuliert nach Freigabe österreichischer Vermögenswerte mit 2,57 Mrd. EUR Ergebnisbeitrag. CET1-Effekt ohne Russland geschätzt auf +220 Basispunkte."}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Direkte Mitteilung von Raiffeisen Bank International. Keine unabhängige zweite Bestätigung im Bericht. Die Einordnung ist eine eigene Einschätzung."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Wochenradar 2027-01-01 · Veröffentlichungsfenster 26.12.2026 bis 01.01.2027. Richtung bezeichnet die erwartete Wirkung auf das Unternehmen oder seine Aktionäre. Keine Kursprognose."}, {"date": "2026-12-30", "company": "Vestas Wind Systems", "region": "Dänemark", "industry": "Windenergie", "signal_type": "Auftrag", "direction": "positive", "summary": "600 MW Offshore-Auftrag", "fact": "Vestas meldet die Lieferung von 40 Turbinen für ein Offshore-Projekt im asiatisch-pazifischen Raum. Der Auftrag umfasst ausschließlich die Lieferung.", "conclusion": "40 Anlagen mit je 15 MW ergeben 600 MW. Der Auftrag sichert Produktionsvolumen. Wiederkehrende Wartungserlöse rechne ich dem Vertrag nicht zu.", "counterarguments": ["Aus der Leistung lassen sich weder der Verkaufspreis noch die Marge ableiten."], "data_gaps": ["Wann werden die Anlagen ausgeliefert und abgenommen?"], "sources": [{"id": "Q1", "publisher": "Vestas Wind Systems", "title": "Projekt im asiatisch-pazifischen Raum", "kind": "Unternehmensmeldung über Windfair", "url": "https://w3.windfair.net/wind-energy/pr/50223-vestas-offshore-wind-600-mw-order-v236-15-0-mw-asia-pacific", "date": "2026-12-30", "accessed_at": "2027-01-01", "rights_status": "Prüfung offen", "fact_note": "40 Turbinen der 15-MW-Klasse. Projektname nicht veröffentlicht. Liefervertrag ohne Servicepaket."}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Direkte Mitteilung von Vestas Wind Systems. Keine unabhängige zweite Bestätigung im Bericht. Die Einordnung ist eine eigene Einschätzung."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Wochenradar 2027-01-01 · Veröffentlichungsfenster 26.12.2026 bis 01.01.2027. Richtung bezeichnet die erwartete Wirkung auf das Unternehmen oder seine Aktionäre. Keine Kursprognose."}, {"date": "2026-12-30", "company": "CTS Eventim", "region": "Deutschland", "industry": "Veranstaltungen", "signal_type": "Übernahme", "direction": "positive", "summary": "München Ticket übernommen", "fact": "CTS Eventim meldet den Erwerb aller Anteile an München Ticket von der Stadt München. Die Marke soll bestehen bleiben.", "conclusion": "Mit der vollständigen Übernahme kann Eventim seinen Vertrieb in München ausbauen. Wirtschaftlich entscheidend ist, ob zusätzliche Buchungen über die übernommenen Kundenbeziehungen entstehen.", "counterarguments": ["Ein Teil der Buchungen könnte sich lediglich zwischen eigenen Plattformen verschieben."], "data_gaps": ["Wie hoch sind Kaufpreis, Integrationskosten und zusätzliches Ticketvolumen?"], "sources": [{"id": "Q1", "publisher": "CTS Eventim", "title": "München Ticket · Anteilsübernahme", "kind": "Emittentenmeldung über EQS", "url": "https://www.finanznachrichten.de/nachrichten-2026-12/70490076-eqs-media-cts-eventim-uebernimmt-muenchen-ticket-022.htm", "date": "2026-12-30", "accessed_at": "2027-01-01", "rights_status": "Prüfung offen", "fact_note": "Verkäuferin ist die Landeshauptstadt München. Erwerbsumfang 100 %, Fortführung der regionalen Marke vorgesehen."}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Direkte Mitteilung von CTS Eventim. Keine unabhängige zweite Bestätigung im Bericht. Die Einordnung ist eine eigene Einschätzung."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Wochenradar 2027-01-01 · Veröffentlichungsfenster 26.12.2026 bis 01.01.2027. Richtung bezeichnet die erwartete Wirkung auf das Unternehmen oder seine Aktionäre. Keine Kursprognose."}, {"date": "2026-12-30", "company": "Nemetschek", "region": "Deutschland", "industry": "Software", "signal_type": "Aktienrückkauf", "direction": "neutral", "summary": "Rückkauf bis 27 Mio. €", "fact": "Am 30. Dezember veröffentlichte Nemetschek die Eckdaten des am 17. Dezember beschlossenen Rückkaufs. Vom 4. Januar bis 31. März 2027 sind bis zu 540.000 Aktien und 27 Mio. Euro vorgesehen.", "conclusion": "Bei voller Stückzahl reicht das Budget im Durchschnitt für 50 Euro je Aktie vor Nebenkosten. Das ist eine rechnerische Budgetgrenze und kein Kursziel.", "counterarguments": ["Die Aktien sollen unter anderem Beteiligungsprogramme bedienen. Eine dauerhafte Verringerung der Aktienzahl ist damit nicht gesichert."], "data_gaps": ["Wie viele Stücke kauft Nemetschek tatsächlich und wie viele werden wieder ausgegeben?"], "sources": [{"id": "Q1", "publisher": "Nemetschek", "title": "Bedingungen des Rückkaufs", "kind": "Emittentenmeldung über EQS", "url": "https://www.finanznachrichten.de/nachrichten-2026-12/70487668-eqs-cms-nemetschek-se-aktienrueckkauf-022.htm", "date": "2026-12-30", "accessed_at": "2027-01-01", "rights_status": "Prüfung offen", "fact_note": "Maximal 27 Mio. EUR ohne Nebenkosten für höchstens 540.000 Aktien im ersten Quartal 2027. Verwendung für Vergütungsprogramme vorgesehen."}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Direkte Mitteilung von Nemetschek. Keine unabhängige zweite Bestätigung im Bericht. Die Einordnung ist eine eigene Einschätzung."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Wochenradar 2027-01-01 · Veröffentlichungsfenster 26.12.2026 bis 01.01.2027. Richtung bezeichnet die erwartete Wirkung auf das Unternehmen oder seine Aktionäre. Keine Kursprognose."}, {"date": "2026-12-29", "company": "Finexity", "region": "Deutschland", "industry": "Finanztechnologie", "signal_type": "Kundenüberleitung", "direction": "positive", "summary": "Zugang zu 101.000 Nutzern", "fact": "Finexity hat die freiwillige Überleitung der OneCrowd-Nutzer vertraglich geregelt. Von rund 101.000 registrierten Personen hatten etwa 30.000 bereits investiert.", "conclusion": "Damit hatten knapp 30 % der registrierten Nutzer bereits Anlageerfahrung auf der Plattform. Diese Gruppe bietet einen konkreteren Anhaltspunkt für potenzielles Neugeschäft als die Gesamtzahl.", "counterarguments": ["Ein Wechsel erfordert Zustimmung. Die bisherigen Verwaltungsverträge gehen nicht automatisch über."], "data_gaps": ["Wie viele Anleger wechseln bis 28. Februar 2027 und werden tatsächlich aktiv?"], "sources": [{"id": "Q1", "publisher": "Finexity", "title": "Vertrag mit den OneCrowd-Insolvenzverwaltern", "kind": "Emittentenmeldung über EQS", "url": "https://www.finanznachrichten.de/nachrichten-2026-12/70481162-eqs-adhoc-finexity-ag-finexity-group-schliesst-endgueltigen-vertrag-zur-ueberleitung-der-von-onecrowd-betreuten-emissionen-und-investorenbasis-022.htm", "date": "2026-12-29", "accessed_at": "2027-01-01", "rights_status": "Prüfung offen", "fact_note": "Rund 30.000 bisherige Anleger bei etwa 101.000 Registrierungen. Zugang zu VolksInvest auf Antrag bis Ende Februar 2027."}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Direkte Mitteilung von Finexity. Keine unabhängige zweite Bestätigung im Bericht. Die Einordnung ist eine eigene Einschätzung."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Wochenradar 2027-01-01 · Veröffentlichungsfenster 26.12.2026 bis 01.01.2027. Richtung bezeichnet die erwartete Wirkung auf das Unternehmen oder seine Aktionäre. Keine Kursprognose."}, {"date": "2026-12-29", "company": "Concord Medical", "region": "China", "industry": "Gesundheitswesen", "signal_type": "Veräußerung", "direction": "neutral", "summary": "Ascendium für 29,93 Mio. CNY", "fact": "Concord Medical meldet den vollzogenen Verkauf aller Ascendium-Anteile an eine Gesellschaft unter Kontrolle des eigenen Vorstandschefs. Vereinbart ist der Dollar-Gegenwert von 29,93 Mio. Yuan.", "conclusion": "Unter den vereinbarten Bedingungen darf der Kaufpreis bis zur vollen Höhe mit Verbindlichkeiten verrechnet werden. Der Kaufpreis allein belegt daher keinen entsprechenden Liquiditätszufluss.", "counterarguments": ["Ein unabhängiger Sonderausschuss hat den Verkauf geprüft. Eine Verrechnung könnte zudem Schulden abbauen."], "data_gaps": ["Welcher Anteil wird bar bezahlt und wie wurde die Beteiligung bewertet?"], "sources": [{"id": "Q1", "publisher": "Concord Medical", "title": "Ascendium · Verkauf an nahestehende Partei", "kind": "Unternehmensmeldung über PR Newswire", "url": "https://www.prnewswire.com/news-releases/concord-medical-announces-entry-into-share-purchase-agreement-for-the-sale-of-ascendium-group-limited-302976018.html", "date": "2026-12-29", "accessed_at": "2027-01-01", "rights_status": "Prüfung offen", "fact_note": "Anteilsübertragung am 29. Dezember vollzogen. Verrechnung bis zum Kaufpreis nur mit vorheriger schriftlicher Zustimmung des Sonderausschusses."}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Direkte Mitteilung von Concord Medical. Keine unabhängige zweite Bestätigung im Bericht. Die Einordnung ist eine eigene Einschätzung."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Wochenradar 2027-01-01 · Veröffentlichungsfenster 26.12.2026 bis 01.01.2027. Richtung bezeichnet die erwartete Wirkung auf das Unternehmen oder seine Aktionäre. Keine Kursprognose."}, {"date": "2026-12-29", "company": "The Platform Group", "region": "Deutschland", "industry": "Plattformsoftware", "signal_type": "Übernahme", "direction": "positive", "summary": "Ausbau der Apothekensoftware", "fact": "The Platform Group meldet den Erwerb der Comvalue-Aktivitäten im Apothekenbereich. Zudem stieg der Anteil an Jungherz auf 100 %.", "conclusion": "Das zusätzliche Softwareangebot könnte den Umsatz pro angeschlossener Apotheke erhöhen, wenn bestehende Kunden weitere Module einsetzen. Der Anteilserwerb bei Jungherz ist davon getrennt zu bewerten.", "counterarguments": ["Überschneidungen mit bestehenden Produkten können Integrationsaufwand verursachen und den Mehrumsatz begrenzen."], "data_gaps": ["Wie viel wiederkehrender Umsatz entfällt auf die neu übernommenen Aktivitäten?"], "sources": [{"id": "Q1", "publisher": "The Platform Group", "title": "Portfolioänderungen im Dezember", "kind": "Emittentenmeldung über EQS", "url": "https://www.finanznachrichten.de/nachrichten-2026-12/70485043-eqs-news-the-platform-group-se-co-kgaa-the-platform-group-baut-beteiligungsportfolio-aus-und-erweitert-management-022.htm", "date": "2026-12-29", "accessed_at": "2027-01-01", "rights_status": "Prüfung offen", "fact_note": "Comvalue-Geschäft über einen Erwerb von Vermögenswerten übernommen. Jungherz nun vollständig im Konzern."}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Direkte Mitteilung von The Platform Group. Keine unabhängige zweite Bestätigung im Bericht. Die Einordnung ist eine eigene Einschätzung."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Wochenradar 2027-01-01 · Veröffentlichungsfenster 26.12.2026 bis 01.01.2027. Richtung bezeichnet die erwartete Wirkung auf das Unternehmen oder seine Aktionäre. Keine Kursprognose."}, {"date": "2026-12-29", "company": "Sportsman’s Warehouse", "region": "USA", "industry": "Einzelhandel", "signal_type": "Übernahmeangebot", "direction": "neutral", "summary": "Barangebot zu 3,05 USD gestartet", "fact": "Eine Tochter der Great Outdoors Group hat am 29. Dezember das Kaufangebot für sämtliche ausstehenden Stammaktien von Sportsman’s Warehouse gestartet. Geboten werden 3,05 USD je Aktie in bar.", "conclusion": "Der Start konkretisiert die bereits am 14. Dezember vereinbarte Transaktion. Ohne aktuellen Börsenkurs und belastbare Vollzugswahrscheinlichkeit lässt sich daraus keine Rendite ableiten.", "counterarguments": ["Das Angebot unterliegt Bedingungen. Die Veröffentlichung allein garantiert keine Auszahlung."], "data_gaps": ["Welche Vollzugsbedingungen sind noch offen und wie hoch ist die Annahmequote?"], "sources": [{"id": "Q1", "publisher": "Great Outdoors Group", "title": "Beginn des öffentlichen Kaufangebots", "kind": "Unternehmensmeldung über PR Newswire", "url": "https://www.prnewswire.com/news-releases/great-outdoors-group-announces-commencement-of-tender-offer-to-acquire-sportsmans-warehouse-holdings-inc-302975530.html", "date": "2026-12-29", "accessed_at": "2027-01-01", "rights_status": "Prüfung offen", "fact_note": "Bieterin ist Summit Purchaser Sub. Barpreis 3,05 USD je Stammaktie, ohne Verzinsung. Zusammenschluss bereits am 14. Dezember vereinbart."}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Direkte Mitteilung von Great Outdoors Group. Keine unabhängige zweite Bestätigung im Bericht. Die Einordnung ist eine eigene Einschätzung."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Wochenradar 2027-01-01 · Veröffentlichungsfenster 26.12.2026 bis 01.01.2027. Richtung bezeichnet die erwartete Wirkung auf das Unternehmen oder seine Aktionäre. Keine Kursprognose."}, {"date": "2026-12-28", "company": "NEXTDC", "region": "Australien", "industry": "Rechenzentren", "signal_type": "Strategie", "direction": "neutral", "summary": "Ackland-Vorschlag abgelehnt", "fact": "Das NEXTDC-Board lehnt Acklands Vorschlag einstimmig ab. Vorgesehen waren unter anderem zwei neue Board-Mitglieder und eine Konzentration auf Australien und Neuseeland.", "conclusion": "Nach Angaben von NEXTDC fehlten Bewertungen der einzubringenden Anlagen und Konditionen neuer Aktien. Damit lässt sich der Wert je Aktie nach einer möglichen Transaktion nicht berechnen.", "counterarguments": ["Ein stärkerer Einsatz externen Kapitals könnte den eigenen Finanzierungsbedarf verringern. Das ist ohne konkrete Bedingungen nicht quantifizierbar."], "data_gaps": ["Legt Ackland ein überarbeitetes Angebot mit Preisen und Beteiligungsquoten vor?"], "sources": [{"id": "Q1", "publisher": "NEXTDC", "title": "Stellungnahme zum Ackland-Vorschlag", "kind": "Emittentenmeldung über EQS", "url": "https://www.finanznachrichten.de/nachrichten-2026-12/70479311-eqs-adhoc-nextdc-limited-ackland-proposal-board-unanimously-rejects-control-without-a-premium-023.htm", "date": "2026-12-28", "accessed_at": "2027-01-01", "rights_status": "Prüfung offen", "fact_note": "EQS-Veröffentlichung am 28. Dezember um 22:37 Uhr MEZ. Australische Meldung vom 29. Dezember. Vorschlag sieht zwei Vertreter im Board vor."}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Direkte Mitteilung von NEXTDC. Keine unabhängige zweite Bestätigung im Bericht. Die Einordnung ist eine eigene Einschätzung."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Wochenradar 2027-01-01 · Veröffentlichungsfenster 26.12.2026 bis 01.01.2027. Richtung bezeichnet die erwartete Wirkung auf das Unternehmen oder seine Aktionäre. Keine Kursprognose."}, {"date": "2026-12-18", "company": "TotalEnergies", "region": "Frankreich", "industry": "Energie", "signal_type": "Projektentwicklung", "direction": "neutral", "summary": "Drei LNG-Linien geplant", "fact": "TotalEnergies und NextDecade vereinbarten einen Rahmen für drei zusätzliche Verflüssigungslinien in Texas. Für die sechste Linie wird eine Investitionsentscheidung in der zweiten Jahreshälfte 2027 angestrebt.", "conclusion": "Drei Linien mit je 6 Mio. Tonnen ergäben 18 Mio. Tonnen jährliche Projektkapazität. Davon ist nur ein Teil TotalEnergies zuzurechnen.", "counterarguments": ["Die Vereinbarung kann den Zugang zu langfristigen Liefermengen verbessern. Die Investitionsentscheidung steht noch aus."], "data_gaps": ["Wann sind Finanzierung und Bau verbindlich beschlossen?"], "sources": [{"id": "Q1", "publisher": "TotalEnergies", "title": "Rio Grande LNG · Ausbauplan", "fact_note": "Brownsville, Texas. Geplant sind 3 × 6 Mio. Tonnen pro Jahr. Vorgesehene Beteiligung von TotalEnergies an den Projektgesellschaften 25 %.", "url": "https://totalenergies.com/newsroom/liquefied-natural-gas-totalenergies-and-nextdecade-sign-a-strategic-agreement-to-jointly-develop-3-new-6-mtpa-trains-in-rio-grande-lng/?lang=eng", "date": "2026-12-18", "accessed_at": "2027-01-01", "kind": "Primärquelle", "rights_status": "Prüfung offen"}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Die Angabe stammt direkt vom Unternehmen. Eine unabhängige Bestätigung ist im Bericht nicht enthalten."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Radar 01/2027 · Stand 01.01.2027 · Region nach Unternehmenssitz. Richtung bezieht sich auf den Geschäftseffekt, keine Kursprognose. Gegenargumente sind eigene Einschätzungen."}, {"date": "2026-12-17", "company": "Nike", "region": "USA", "industry": "Sportartikel", "signal_type": "Quartalszahlen", "direction": "negative", "summary": "Operatives Ergebnis −18 %", "fact": "Im zweiten Quartal 2026/27 meldete Nike 11,0 Mrd. USD Umsatz und 820 Mio. USD operativen Gewinn. Gegenüber dem Vorjahr sanken die Werte um 11 % und 18 %.", "conclusion": "Der operative Gewinn schrumpfte um 7 Prozentpunkte stärker als der Umsatz. Aus den gerundeten Beträgen ergibt sich eine operative Marge von etwa 7,5 %.", "counterarguments": ["Die Bruttomarge verbesserte sich um 0,2 Prozentpunkte auf 40,8 %. Der Ergebnisdruck betrifft damit nicht alle Margen gleichermaßen."], "data_gaps": ["Wann stabilisieren sich die digitalen Direktverkäufe?"], "sources": [{"id": "Q1", "publisher": "Nike", "title": "Quartal bis 30. November 2026", "fact_note": "Umsatz 11 Mrd. USD, operatives Ergebnis 0,82 Mrd. USD. Bruttomarge +20 Basispunkte, digitale Umsätze der Marke Nike −13 %.", "url": "https://about.nike.com/en/newsroom/releases/nike-inc-reports-fiscal-2027-second-quarter-results", "date": "2026-12-17", "accessed_at": "2027-01-01", "kind": "Primärquelle", "rights_status": "Prüfung offen"}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Die Angabe stammt direkt vom Unternehmen. Eine unabhängige Bestätigung ist im Bericht nicht enthalten."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Radar 01/2027 · Stand 01.01.2027 · Region nach Unternehmenssitz. Richtung bezieht sich auf den Geschäftseffekt, keine Kursprognose. Gegenargumente sind eigene Einschätzungen."}, {"date": "2026-12-16", "company": "Rheinmetall", "region": "Deutschland", "industry": "Sicherheitstechnik", "signal_type": "Auftrag", "direction": "positive", "summary": "Neuer Skyranger-Auftrag", "fact": "Ein internationaler Kunde bestellte Skyranger-35-Systeme und Ersatzteile. Rheinmetall beziffert den Vertrag auf einen hohen zweistelligen Millionenbetrag in Euro.", "conclusion": "Der Vertrag erweitert den Auftragsbestand. Für eine Umsatzschätzung für 2027 fehlen der Wert der ersten Teillieferung und der Abnahmeplan.", "counterarguments": ["Die ersten Lieferungen sind erst für Ende 2027 vorgesehen. Ein angebotener Folgeabruf ist noch keine Bestellung."], "data_gaps": ["Welche Lieferanteile werden 2027 abgenommen?"], "sources": [{"id": "Q1", "publisher": "Rheinmetall", "title": "Auftrag und Lieferzeitplan", "fact_note": "Vertragsschluss im Dezember 2026. Volumen unter 100 Mio. EUR. Weitere Systeme wurden als Option angeboten.", "url": "https://www.rheinmetall.com/de/media/news-watch/news/2026/12/2026-12-15-rheinmetall-neuer-internationaler-kunde-skyranger-35", "date": "2026-12-16", "accessed_at": "2027-01-01", "kind": "Primärquelle", "rights_status": "Prüfung offen"}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Die Angabe stammt direkt vom Unternehmen. Eine unabhängige Bestätigung ist im Bericht nicht enthalten."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Radar 01/2027 · Stand 01.01.2027 · Region nach Unternehmenssitz. Richtung bezieht sich auf den Geschäftseffekt, keine Kursprognose. Gegenargumente sind eigene Einschätzungen."}, {"date": "2026-12-15", "company": "Siemens", "region": "Deutschland", "industry": "Bahntechnik", "signal_type": "Auftrag", "direction": "positive", "summary": "105 Züge für über 1 Mrd. €", "fact": "DB Regio hat bei Siemens Mobility 105 neue Züge für das Rhein-Main-Netz bestellt. Beide Vertragsparteien nennen ein Volumen von mehr als 1 Mrd. Euro.", "conclusion": "Über 1 Mrd. Euro geteilt durch 105 ergibt rechnerisch über 9,52 Mio. Euro Vertragsvolumen je Zug. Die Bestellung verbessert die Planbarkeit der Fertigung.", "counterarguments": ["Der Betriebsstart ist für Dezember 2033 geplant. Der rechnerische Durchschnitt sagt wenig über Stückpreis, Zahlungszeitpunkte und Marge aus."], "data_gaps": ["Welche Meilensteine lösen Zahlungen aus?"], "sources": [{"id": "Q1", "publisher": "Siemens", "title": "Abruf aus dem DB-Rahmenvertrag", "fact_note": "Erster verbindlicher Abruf für die S-Bahn Rhein-Main. 105 Fahrzeuge, Gesamtwert über 1 Mrd. EUR, Einsatz ab Dezember 2033.", "url": "https://press.siemens.com/global/en/pressrelease/db-invests-105-new-siemens-commuter-trains-rhine-main-s-bahn", "date": "2026-12-15", "accessed_at": "2027-01-01", "kind": "Primärquelle", "rights_status": "Prüfung offen"}, {"id": "Q2", "publisher": "Deutsche Bahn", "title": "Bestätigung des Auftraggebers", "fact_note": "DB Regio bestätigt 105 S-Bahnen von Siemens und mehr als 1 Mrd. Euro Vertragswert. Geplanter Betriebsbeginn im Dezember 2033.", "url": "https://www.deutschebahn.com/de/presse/pressestart_zentrales_uebersicht/DB-investiert-fuer-die-S-Bahn-Rhein-Main-in-105-neue-S-Bahnen-von-Siemens-14117596", "date": "2026-12-15", "accessed_at": "2027-01-01", "kind": "Primärquelle", "rights_status": "Prüfung offen"}], "evidence_strength": "hoch", "reasons": {"evidence_strength": "Auftraggeber und Lieferant bestätigen Stückzahl und Volumen. Die Marge ist nicht belegt."}, "references": {"summary": ["Q1", "Q2"], "fact": ["Q1", "Q2"], "conclusion": ["Q1", "Q2"], "counterarguments": ["Q1", "Q2"], "evidence_strength": ["Q1", "Q2"]}, "notes": "Radar 01/2027 · Stand 01.01.2027 · Region nach Unternehmenssitz. Richtung bezieht sich auf den Geschäftseffekt, keine Kursprognose. Gegenargumente sind eigene Einschätzungen."}, {"date": "2026-12-11", "company": "Puma", "region": "Deutschland", "industry": "Sportartikel", "signal_type": "Prognosewarnung", "direction": "negative", "summary": "EBIT unter Prognose erwartet", "fact": "Puma rechnet für 2026 mit einem operativen Verlust oberhalb der bisherigen Verlustspanne von 80 bis 130 Mio. Euro. Grund ist eine erwartete Wertberichtigung auf Forderungen gegenüber einem Lizenzpartner.", "conclusion": "Die geschätzte Belastung von 30 Mio. Euro entspricht 60 % der Breite der bisherigen Prognosespanne von 50 Mio. Euro. Das endgültige EBIT lässt sich daraus nicht ableiten.", "counterarguments": ["Die Wertberichtigung betrifft einen einzelnen Partner. Daraus folgt kein gleich hoher Rückgang des operativen Kerngeschäfts."], "data_gaps": ["Welche Lizenzerlöse sind 2027 gefährdet und welche Forderungen werden noch bezahlt?"], "sources": [{"id": "Q1", "publisher": "Puma", "title": "Ergebniswarnung zum Geschäftsjahr 2026", "fact_note": "Erwarteter EBIT-Effekt rund −30 Mio. EUR. Lizenzgeschäft in den USA und Kanada betroffen. Höhe der Folgewirkung für 2027 offen.", "url": "https://about.puma.com/en/newsroom/corporate-news/2026/11-12-2026-puma-se-expects-fy-2026-ebit-below-its-guidance-range-due", "date": "2026-12-11", "accessed_at": "2027-01-01", "kind": "Primärquelle", "rights_status": "Prüfung offen"}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Die Angabe stammt direkt vom Unternehmen. Eine unabhängige Bestätigung ist im Bericht nicht enthalten."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Radar 01/2027 · Stand 01.01.2027 · Region nach Unternehmenssitz. Richtung bezieht sich auf den Geschäftseffekt, keine Kursprognose. Gegenargumente sind eigene Einschätzungen."}, {"date": "2026-12-10", "company": "TSMC", "region": "Taiwan", "industry": "Halbleiter", "signal_type": "Monatsumsatz", "direction": "positive", "summary": "Novemberumsatz +63,5 %", "fact": "Der Novemberumsatz 2026 erreichte rund 561,91 Mrd. Taiwan-Dollar. Das entspricht einem Plus von 63,5 % zum Vorjahr und einem Minus von 4,3 % zum Oktober.", "conclusion": "Das Wachstum im November lag 18,2 Prozentpunkte über dem kumulierten Wachstum von 45,3 % seit Jahresbeginn. Der Vorjahresvergleich spricht für anhaltend starke Nachfrage.", "counterarguments": ["Der Rückgang zum Vormonat begrenzt die Aussagekraft für die kurzfristige Entwicklung. Preise und Produktmix können den Umsatz ebenfalls treiben."], "data_gaps": ["Bestätigen Dezemberumsatz und Quartalsmarge die Entwicklung?"], "sources": [{"id": "Q1", "publisher": "TSMC", "title": "Umsatz für November 2026", "fact_note": "Konzernumsatz in TWD. November +63,5 % zum Vorjahr, Januar bis November +45,3 %. Zum Oktober −4,3 %.", "url": "https://pr.tsmc.com/english/news/3361", "date": "2026-12-10", "accessed_at": "2027-01-01", "kind": "Primärquelle", "rights_status": "Prüfung offen"}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Die Angabe stammt direkt vom Unternehmen. Eine unabhängige Bestätigung ist im Bericht nicht enthalten."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Radar 01/2027 · Stand 01.01.2027 · Region nach Unternehmenssitz. Richtung bezieht sich auf den Geschäftseffekt, keine Kursprognose. Gegenargumente sind eigene Einschätzungen."}, {"date": "2026-12-10", "company": "Costco Wholesale", "region": "USA", "industry": "Einzelhandel", "signal_type": "Quartalszahlen", "direction": "positive", "summary": "Nettoumsatz +12,7 %", "fact": "Costco steigerte im ersten Quartal 2026/27 den Nettoumsatz auf 74,36 Mrd. USD. Der Nettogewinn stieg von 2,001 auf 2,514 Mrd. USD.", "conclusion": "Der Gewinn wuchs um 513 Mio. USD beziehungsweise rund 25,6 %. Das übertrifft das Umsatzwachstum um rund 12,9 Prozentpunkte.", "counterarguments": ["Steuervorteile und Zollerstattungen trugen zum Ergebnis bei. Die Wachstumsdifferenz ist daher kein reines Maß für operative Effizienz."], "data_gaps": ["Wie wächst das Ergebnis nach Auslaufen der Sondereffekte?"], "sources": [{"id": "Q1", "publisher": "Costco Wholesale", "title": "Erstes Quartal 2026/27", "fact_note": "Nettoumsatz +12,7 %. Gewinn 2.514 nach 2.001 Mio. USD. Unter anderem 153 Mio. USD Steuervorteil im Zusammenhang mit der Sonderdividende.", "url": "https://investor.costco.com/news/news-details/2026/Costco-Wholesale-Corporation-Reports-First-Quarter-Fiscal-Year-2027-Operating-Results/default.aspx", "date": "2026-12-10", "accessed_at": "2027-01-01", "kind": "Primärquelle", "rights_status": "Prüfung offen"}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Die Angabe stammt direkt vom Unternehmen. Eine unabhängige Bestätigung ist im Bericht nicht enthalten."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Radar 01/2027 · Stand 01.01.2027 · Region nach Unternehmenssitz. Richtung bezieht sich auf den Geschäftseffekt, keine Kursprognose. Gegenargumente sind eigene Einschätzungen."}, {"date": "2026-12-10", "company": "BASF", "region": "Deutschland", "industry": "Chemie", "signal_type": "Kapazitätsausbau", "direction": "neutral", "summary": "Dämmstoffkapazität vervierfacht", "fact": "BASF hat in Ludwigshafen eine neue Anlage für den mineralischen Dämmstoff Cavipor in Betrieb genommen. Die Kapazität steigt um rund 10.000 Tonnen pro Jahr.", "conclusion": "Eine Vervierfachung bedeutet, dass rund drei Viertel der jetzigen Kapazität neu sind. Entscheidend für die Wirtschaftlichkeit wird die Auslastung.", "counterarguments": ["Eine größere Anlage kann bei steigender Nachfrage Skalenvorteile bringen. Freie Kapazität allein erzeugt keinen zusätzlichen Umsatz."], "data_gaps": ["Welche Absatzmengen sind durch Bestellungen gedeckt?"], "sources": [{"id": "Q1", "publisher": "BASF", "title": "Anlagenstart in Ludwigshafen", "fact_note": "Cavipor-Produktion mit etwa 10.000 Tonnen zusätzlicher Jahreskapazität. BASF nennt das Vierfache der früheren Gesamtkapazität.", "url": "https://www.basf.com/dam/jcr%3A12a13690-116f-4209-817b-465244361fe8/basf/www/global/documents/en/news-and-media/news-releases/2026/12/P211e-26_BASF_Start-up_New_Cavipor_Clay-Foam_Plant.pdf#page=1", "date": "2026-12-10", "accessed_at": "2027-01-01", "kind": "Primärquelle", "rights_status": "Prüfung offen"}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Die Angabe stammt direkt vom Unternehmen. Eine unabhängige Bestätigung ist im Bericht nicht enthalten."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Radar 01/2027 · Stand 01.01.2027 · Region nach Unternehmenssitz. Richtung bezieht sich auf den Geschäftseffekt, keine Kursprognose. Gegenargumente sind eigene Einschätzungen."}, {"date": "2026-12-09", "company": "Broadcom", "region": "USA", "industry": "Halbleiter", "signal_type": "Quartalszahlen", "direction": "positive", "summary": "Umsatz +97 % im Schlussquartal", "fact": "Broadcom erzielte im vierten Geschäftsquartal 2026 rund 35,4 Mrd. USD Umsatz. Davon entfielen 22,3 Mrd. USD auf KI-Halbleiter. Der Gesamtumsatz wuchs um 97 % zum Vorjahr.", "conclusion": "22,3 geteilt durch 35,4 ergibt rund 63 % Umsatzanteil. Die Nachfrage nach KI-Halbleitern prägt damit die Entwicklung des Gesamtkonzerns.", "counterarguments": ["Der hohe Anteil erhöht zugleich die Empfindlichkeit gegenüber verzögerten Investitionen großer Abnehmer."], "data_gaps": ["Wie entwickeln sich Umsatz und Marge außerhalb der KI-Halbleiter?"], "sources": [{"id": "Q1", "publisher": "Broadcom", "title": "Viertes Geschäftsquartal 2026", "fact_note": "Quartal bis 1. November 2026. KI-Halbleiter 22,3 Mrd. USD bei 35,4 Mrd. USD Gesamtumsatz. Wachstum des Gesamtumsatzes 97 %.", "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026", "date": "2026-12-09", "accessed_at": "2027-01-01", "kind": "Primärquelle", "rights_status": "Prüfung offen"}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Die Angabe stammt direkt vom Unternehmen. Eine unabhängige Bestätigung ist im Bericht nicht enthalten."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Radar 01/2027 · Stand 01.01.2027 · Region nach Unternehmenssitz. Richtung bezieht sich auf den Geschäftseffekt, keine Kursprognose. Gegenargumente sind eigene Einschätzungen."}, {"date": "2026-12-03", "company": "Alstom", "region": "Frankreich", "industry": "Bahntechnik", "signal_type": "Auftrag", "direction": "positive", "summary": "149 Züge für Südostengland", "fact": "Alstom meldet britische Verträge über rund 1,7 Mrd. Pfund für 149 Elektrozüge und acht Jahre Service.", "conclusion": "Das Servicevolumen von rund 140 Mio. Pfund entspräche bei gleichmäßiger Verteilung 17,5 Mio. Pfund pro Jahr. Neben der Produktion entsteht damit ein mehrjähriges Wartungsgeschäft.", "counterarguments": ["Die tatsächliche Vergütung kann nach Leistung schwanken. Für den Fahrzeugbau und die Wartung können unterschiedliche Margen gelten."], "data_gaps": ["Wann startet der Service und wie sind Kostensteigerungen abgesichert?"], "sources": [{"id": "Q1", "publisher": "Alstom", "title": "Zuglieferung und Service für Southeastern", "fact_note": "149 neue Züge. Rund 140 Mio. GBP für acht Jahre Service im Gesamtpaket von etwa 1,7 Mrd. GBP.", "url": "https://www.alstom.com/press-releases-news/2026/12/alstom-secures-ps17-billion-eur19-billion-contracts-transformation-southeasterns-metro-fleet-united-kingdom", "date": "2026-12-03", "accessed_at": "2027-01-01", "kind": "Primärquelle", "rights_status": "Prüfung offen"}], "evidence_strength": "mittel", "reasons": {"evidence_strength": "Die Angabe stammt direkt vom Unternehmen. Eine unabhängige Bestätigung ist im Bericht nicht enthalten."}, "references": {"summary": ["Q1"], "fact": ["Q1"], "conclusion": ["Q1"], "counterarguments": ["Q1"], "evidence_strength": ["Q1"]}, "notes": "Radar 01/2027 · Stand 01.01.2027 · Region nach Unternehmenssitz. Richtung bezieht sich auf den Geschäftseffekt, keine Kursprognose. Gegenargumente sind eigene Einschätzungen."}]
+const labels={challenge:'Gegenprüfung',hypothesis:'Annahme',operator:'Vergleich',threshold:'Schwelle',metric:'Kennzahl',unit:'Einheit',metrics:'Messwerte',fictional:'Fiktiv',references:'Quellenzuordnung',reasons:'Begründungen',accessed_at:'Abgerufen',fact_note:'Eigene Faktennotiz',rights_status:'Nutzungsstatus',license:'Lizenz',kind:'Quellenart',origin:'Herkunft',id:'Kennung',summary:'Kernaussage',headline:'Kurzmeldung',date:'Datum',company:'Unternehmen',ticker:'Börsenkürzel',isin:'ISIN',exchange:'Börse',region:'Region',industry:'Branche',signal_type:'Signaltyp',fact:'Sachverhalt',conclusion:'Einordnung',previous_value:'Vorheriger Wert',new_value:'Neuer Wert',direction:'Richtung',evidence_strength:'Belegstärke',sources:'Quellen',counterarguments:'Gegenargumente',data_gaps:'Datenlücken',surprise:'Überraschung',materiality:'Wesentlichkeit',price_reaction:'Kursreaktion',title:'Titel',url:'Link',name:'Name',source:'Quelle',description:'Beschreibung',published_at:'Veröffentlicht am',publisher:'Herausgeber',value:'Wert',currency:'Währung',country:'Land',sector:'Sektor',score:'Bewertung',confidence:'Verlässlichkeit',reason:'Begründung',risk:'Risiko',notes:'Anmerkungen'}
+const directions={positive:'Positiv',neutral:'Neutral',negative:'Negativ'}
+function label(k){return Object.hasOwn(labels,k)?labels[k]:k.charAt(0).toUpperCase()+k.slice(1).replaceAll('_',' ')}
+function filled(v){
+ if(v==null)return false
+ if(typeof v==='object')return Object.values(v).some(filled)
+ return typeof v!=='string'||(v.trim()!==''&&v.trim().toLowerCase()!=='null')
+}
+function add(parent,tag,cls='',text=''){
+ const e=document.createElement(tag)
+ e.className=cls;e.textContent=text;parent.append(e);return e
+}
+function formatDate(s){return String(s).replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$3.$2.$1')}
+function display(parent,v){
+ if(Array.isArray(v)){
+  const list=add(parent,'ul')
+  for(const item of v.filter(filled))display(add(list,'li'),item)
+ }else if(typeof v==='object'){
+  for(const [k,item] of Object.entries(v))if(filled(item)){
+   const line=add(parent,'div','nested')
+   add(line,'strong','',label(k)+' · ');display(line,item)
+  }
+ }else if(/^https?:\/\/\S+$/i.test(v)){
+  const a=add(parent,'a','',v);a.href=v;a.target='_blank';a.rel='noopener noreferrer'
+ }else parent.append(document.createTextNode(typeof v==='boolean'?(v?'Ja':'Nein'):formatDate(v)))
+}
+function filterName(r,field){
+ return typeof r[field]==='string' && filled(r[field])?r[field].trim().replace(/\s+/g,' '):''
+}
+function filterKey(r,field){return filterName(r,field).toLocaleLowerCase('de')}
+function updateOptions(field,allLabel){
+ const menu=$(field), previous=menu.value
+ const options=new Map()
+ for(const row of rows){
+  const key=filterKey(row,field)
+  if(key&&!options.has(key))options.set(key,filterName(row,field))
+ }
+ menu.replaceChildren(new Option(allLabel,''))
+ for(const key of [...options.keys()].sort((a,b)=>a.localeCompare(b,'de'))){
+  const name=options.get(key)
+  const label=field==='signal_type'?(name==='example'?'Beispiel':name.replaceAll('_',' ')):name
+  menu.add(new Option(label,key))
+ }
+ if(options.has(previous))menu.value=previous
+}
+const levels=new Map([['gering',1],['niedrig',1],['low',1],['mittel',2],['medium',2],['hoch',3],['high',3]])
+function strengthOf(r){return levels.get(String(r.evidence_strength).trim().toLowerCase())}
+function card(r,index,visible){
+ const a=add($('board'),'article')
+ const meta=add(a,'div','meta')
+ const dir=Object.hasOwn(directions,r.direction)?r.direction:''
+ if(filled(r.direction))add(meta,'span','badge '+dir,(dir?directions[dir]:r.direction))
+ const type=r.signal_type==='example'?'Beispiel':r.signal_type.replaceAll('_',' ')
+ const level=strengthOf(r)
+ if(level){
+  const rating=add(meta,'span','strength')
+  const caption=['','gering','mittel','hoch'][level]
+  rating.title='Belegstärke: '+caption
+  rating.setAttribute('role','img')
+  rating.setAttribute('aria-label',rating.title)
+  const bars=add(rating,'span','bars')
+  for(let n=1;n<=3;n++)add(bars,'i',n<=level?'lit':'')
+  add(rating,'span','',caption)
+ }
+ add(meta,'time','',formatDate(r.date))
+ add(a,'h3','',r.company).title=r.company
+ const attributes=['ticker','isin','exchange','region','industry']
+ const info=attributes.filter(k=>filled(r[k]))
+ const brief=[r.industry,r.region].filter(filled).join(' · ')
+ if(brief)add(a,'p','info',brief)
+ const short=[r.summary,r.headline,r.fact].find(v=>typeof v==='string'&&filled(v))
+ if(short)add(a,'p','keyline',short).title=short
+ const open=add(a,'button','open')
+ add(open,'span','type',type)
+ open.setAttribute('aria-label','Details öffnen für '+r.company)
+ if(level)meta.querySelector('.strength').onclick=()=>open.click()
+ open.onclick=()=>showEvidence(r,visible)
+}
+const listOf=v=>Array.isArray(v)?v:filled(v)?[v]:[]
+function showEvidence(r,visible){
+ const root=$('body'), dlg=$('detail'), position=visible.indexOf(r)
+ root.replaceChildren()
+ $('position').textContent=(position+1)+' / '+visible.length
+ for(const [id,step] of [['prev',-1],['next',1]]){
+  const next=visible[position+step]
+  $(id).disabled=!next
+  $(id).onclick=()=>{if(next)showEvidence(next,visible)}
+ }
+ const meta=add(root,'div','meta')
+ if(filled(r.direction))add(meta,'span','badge '+(Object.hasOwn(directions,r.direction)?r.direction:''),Object.hasOwn(directions,r.direction)?directions[r.direction]:r.direction)
+ add(meta,'span','',[r.industry,r.region,formatDate(r.date)].filter(filled).join(' · '))
+ if(r.fictional)add(meta,'b','','Fiktiv · alle Quellen simuliert')
+ add(root,'h3','',r.company).id='name'
+ add(root,'p','lead',r.summary||r.headline||r.signal_type)
+ const grid=add(root,'div','audit'),left=add(grid,'div'),right=add(grid,'div')
+ function box(parent,title,cls=''){
+  const section=add(parent,'section',cls)
+  add(section,'h4','',title)
+  return section
+ }
+ const evidence=box(right,'Belegstärke')
+ const sources=listOf(r.sources).filter(filled)
+ const catalog=box(right,'Quellen · '+sources.length)
+ const targets=new Map()
+ if(sources.length)add(catalog,'p','sub','Nutzungsstatus laut Bericht · keine automatische Freigabe')
+ if(!sources.length)add(catalog,'p','sub','Keine Quellen hinterlegt.')
+ sources.forEach((s,i)=>{
+  const key=String(s.id||'Q'+(i+1))
+  const d=add(catalog,'details')
+  add(d,'summary','',key+' · '+(s.title||s.name||'Nachweis'))
+  targets.set(key,d)
+  d.open=i===0
+  add(d,'p','sub',[s.publisher||s.origin,s.kind].filter(filled).join(' · '))
+  if(filled(s.fact_note)){
+   add(d,'div','caption','Eigene Faktennotiz')
+   add(d,'div','note',s.fact_note)
+  }else add(d,'p','sub','Eigene Faktennotiz fehlt.')
+  for(const [key,value] of [['Veröffentlicht',s.date||s.published_at],['Abgerufen',s.accessed_at],['Nutzungsstatus',s.rights_status||'Prüfung offen'],['Lizenz',s.license]]){
+   if(!filled(value))continue
+   const line=add(d,'div','sourceLine')
+   add(line,'span','',key)
+   add(line,'span','',formatDate(value))
+  }
+  if(/^https?:\/\/[^\s]+$/i.test(s.url)){
+   const a=add(d,'a','direct','Originalquelle öffnen ↗')
+   a.href=s.url;a.target='_blank';a.rel='noopener noreferrer'
+  }else add(d,'p','sub',r.fictional?'Simulierte Quelle ohne externen Link':'Direktlink fehlt')
+ })
+ function refs(parent,key){
+  const ids=listOf(r.references?.[key]).map(String)
+  if(!ids.length)add(parent,'div','sub','Kein direkter Nachweis zugeordnet')
+  for(const id of ids){
+   const target=targets.get(id)
+   if(!target){add(parent,'span','sub',id+' fehlt ');continue}
+   const link=add(parent,'button','ref',id)
+   link.title='Quelle öffnen · '+target.firstChild.textContent
+   link.onclick=()=>{target.open=true;target.firstChild.focus({preventScroll:true});target.scrollIntoView({block:'nearest'})}
+  }
+ }
+ const level=strengthOf(r)
+ add(evidence.firstChild,'span','grade',level?['','gering','mittel','hoch'][level]:'Offen')
+ if(filled(r.reasons?.evidence_strength))display(evidence,r.reasons.evidence_strength)
+ else add(evidence,'p','sub',level?'Bewertung aus dem Import, ohne Begründung.':'Keine Bewertung hinterlegt.')
+ refs(evidence,'evidence_strength')
+ function claim(parent,k,title){
+  if(!filled(r[k]))return
+  add(parent,'div','caption',title)
+  display(add(parent,'div'),r[k]);refs(parent,k)
+ }
+ const facts=box(left,'Fakten und eigene Analyse')
+ claim(facts,'fact','Meldung')
+ claim(facts,'conclusion','Eigene Einordnung')
+ const check=box(left,'Gegenprüfung','risk')
+ claim(check,'counterarguments','Gegenargumente')
+ const c=r.challenge
+ const ops=new Map([['<',(a,b)=>a<b],['>',(a,b)=>a>b],['>=',(a,b)=>a>=b],['<=',(a,b)=>a<=b]])
+ const compare=ops.get(c?.operator)
+ const related=rows.filter(x=>x!==r&&filterKey(r,'company')&&filterKey(x,'company')===filterKey(r,'company')&&Boolean(x.fictional)===Boolean(r.fictional))
+ if(c&&compare&&Number.isFinite(c.threshold)&&typeof c.metric==='string'){
+  add(check,'div','caption','Zu prüfende Annahme')
+  add(check,'p','',c.hypothesis)
+  const fmt=n=>n.toLocaleString('de-DE')+' '+(n===1&&c.unit==='Standorte'?'Standort':c.unit||'')
+  add(check,'p','sub','Gegenindiz bei '+c.metric+' '+c.operator+' '+fmt(c.threshold)+' · Schwelle aus dem Bericht')
+  let count=0
+  for(const other of [r,...related]){
+   if(other!==r&&(other.challenge?.unit!==c.unit||other.challenge?.metric!==c.metric))continue
+   for(const s of listOf(other.sources).filter(filled)){
+   const value=s.metrics?.[c.metric]
+   if(!Number.isFinite(value))continue
+   count++
+   const hit=compare(value,c.threshold)
+   add(check,'p','result',(hit?'Gegenindiz gefunden':'Schwelle nicht erreicht')+' · '+fmt(value))
+   if(other!==r){
+    const ref=add(check,'details')
+    add(ref,'summary','',formatDate(other.date)+' · '+other.signal_type+' · '+(s.title||'Nachweis'))
+    display(ref,s)
+    continue
+   }
+   const link=add(check,'button','ref',String(s.id||'Q'+(sources.indexOf(s)+1)))
+   link.onclick=()=>{const t=targets.get(link.textContent);t.open=true;t.firstChild.focus();t.scrollIntoView({block:'nearest'})}
+  }
+  }
+  if(!count)add(check,'p','sub','Kein passender Messwert verfügbar.')
+ }else add(check,'p','sub','Keine prüfbare Schwelle hinterlegt.')
+ const opposite=related.filter(x=>(r.direction==='positive'&&x.direction==='negative')||(r.direction==='negative'&&x.direction==='positive'))
+ for(const x of opposite)add(check,'p','sub','Gegenläufiges Signal · '+formatDate(x.date)+' · '+x.fact)
+ add(check,'p','sub','Im Bericht geprüft: '+sources.length+' Quellen und '+related.length+' weitere Signale desselben Unternehmens. Fehlende Gegenbelege bestätigen die Annahme nicht.')
+ if(filled(r.data_gaps)){
+  add(check,'div','caption','Offene Fragen')
+  display(check,r.data_gaps)
+ }
+ const extra=add(root,'details')
+ add(extra,'summary','','Weitere Angaben zum Signal')
+ for(const [k,v] of Object.entries(r))if(filled(v)){
+  add(extra,'div','caption',label(k));display(add(extra,'div'),v)
+ }
+ if(!dlg.open)dlg.showModal()
+ dlg.scrollTop=0
+}
+const filters=[['','Gesamt'],['positive','↗ Positiv'],['neutral','→ Neutral'],['negative','↘ Negativ']]
+for(const [key,text] of filters){
+ const btn=add($('stats'),'button',key)
+ add(btn,'b');add(btn,'span','',text)
+ btn.onclick=()=>{$('direction').value=key;render()}
+}
+function compareValues(a,b,ascending){
+ if(a==null || b==null)return Number(a==null)-Number(b==null)
+ return ascending?a-b:b-a
+}
+function timestamp(row){
+ const date=row.date.trim().replace(/^(\d{2})\.(\d{2})\.(\d{4})$/,'$3-$2-$1')
+ const ms=Date.parse(date)
+ return Number.isFinite(ms)?ms:null
+}
+const dayMs=86400000
+function today(){
+ const d=new Date()
+ return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())
+}
+let currentDay=today()
+function dateFilter(){
+ const period=$('period').value
+ const custom=period==='custom'
+ $('range').hidden=!custom
+ $('period').classList.toggle('active',!!period)
+ const start=custom?$('from').valueAsNumber:today()-(Number(period)-1)*dayMs
+ const end=custom?$('until').valueAsNumber:today()
+ const invalid=custom&&(start>end||!$('from').validity.valid||!$('until').validity.valid)
+ $('warning').textContent=invalid?'Bitte gültige Daten in aufsteigender Reihenfolge wählen.':''
+ if(!period||(custom&&!invalid&&isNaN(start)&&isNaN(end)))return ()=>true
+ return row=>{
+  const ms=timestamp(row)
+  return !invalid&&ms!==null&&(isNaN(start)||ms>=start)&&(isNaN(end)||ms<end+dayMs)
+ }
+}
+function render(){
+ const q=$('search').value.trim().toLowerCase(),dir=$('direction').value
+ const strength=Number($('strength').value)
+ $('strength').classList.toggle('active',!!strength)
+ $('direction').classList.toggle('active',!!dir)
+ for(const btn of $('stats').children){
+  const k=btn.className
+  btn.firstChild.textContent=k?rows.filter(r=>r.direction===k).length:rows.length
+  btn.setAttribute('aria-pressed',String(dir===k))
+ }
+ const region=$('region').value
+ $('region').classList.toggle('active',!!region)
+ const industry=$('industry').value
+ $('industry').classList.toggle('active',!!industry)
+ const type=$('signal_type').value
+ $('signal_type').classList.toggle('active',!!type)
+ const inRange=dateFilter()
+ const shown=rows.filter(r=>inRange(r)&&(!type||filterKey(r,'signal_type')===type)&&(!region||filterKey(r,'region')===region)&&(!industry||filterKey(r,'industry')===industry)&&(!strength||strengthOf(r)===strength)&&(!dir||r.direction===dir)&&(!q||JSON.stringify(r).toLowerCase().includes(q)||String(directions[r.direction]||'').toLowerCase().includes(q)))
+ const sort=$('sort').value
+ $('sort').classList.toggle('active',sort!=='new')
+ shown.sort((a,b)=>{
+  if(sort==='strong'||sort==='weak'){
+   const diff=compareValues(strengthOf(a),strengthOf(b),sort==='weak')
+   if(diff)return diff
+  }
+  return compareValues(timestamp(a),timestamp(b),sort==='old')
+ })
+ $('count').textContent=shown.length+' von '+rows.length
+ $('board').replaceChildren()
+ shown.forEach(card)
+ if(!shown.length)add($('board'),'p','',rows.length?'Keine Treffer. Suche oder Filter ändern.':'Noch keine Signale. Importiere einen JSON-Bericht.')
+}
+$('resetFilters').onclick=()=>{
+ for(const id of ['search','from','until','direction','strength','industry','region','signal_type','period']){
+  $(id).value=''
+ }
+ $('sort').value='new'
+ render()
+}
+$('search').oninput=render
+$('direction').onchange=render
+$('strength').onchange=render
+$('industry').onchange=render
+$('region').onchange=render
+$('signal_type').onchange=render
+$('sort').onchange=render
+$('period').onchange=render
+$('from').oninput=$('until').oninput=render
+updateOptions('industry','Alle Branchen')
+updateOptions('region','Alle Regionen')
+updateOptions('signal_type','Alle Signaltypen')
+render()
+</script></html>
