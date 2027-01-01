@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
-      - run: python3 -m pip install --only-binary=:all: duckdb==1.4.5
+      - run: "python3 -m pip install --only-binary=:all: duckdb==1.4.5"
       - run: python3 -m unittest -v
       - run: python3 radar.py
       - name: Geprüfte Daten veröffentlichen
