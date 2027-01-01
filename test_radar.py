@@ -152,3 +152,15 @@ class DaxReports(unittest.TestCase):
     def test_bad_document(self):
         import dax
         with self.assertRaises(ValueError):dax.text_pdf(b'<html>Access denied</html>')
+
+    def test_quarter_change(self):
+        import archive, datetime, dax
+        url=archive.BASE+'/media/document/'+'a'*36+'/assets/report.pdf'
+        rows=[(title+' PDF German',url) for title in
+              ['Q1 Mitteilung 2027','Halbjahresfinanzbericht 2027','Jahresfinanzbericht 2026','Q3 Finanzbericht 2026']]
+        rows.extend([('Q1 Mitteilung 2027 PDF English',url),('Q1 Mitteilung 2027 PDF German','https://invalid.example/doc.pdf')])
+        self.assertEqual([x[0] for x in archive.documents(rows,datetime.date(2027,4,30))],
+                         ['2027-03-31','2026-12-31','2026-09-30'])
+        text='Bayer-Konzern Q1 2026 Q1 2027 nominal wpb. Umsatzerlöse 1.111 2.222'
+        self.assertEqual(dax.metric('Bayer',text,'2027-03-31')[1],'2.222 Mio. €')
+        with self.assertRaises(ValueError):dax.metric('Bayer',text,'2028-03-31')

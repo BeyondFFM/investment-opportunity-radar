@@ -1,4 +1,5 @@
 """Complementary DAX disclosures and financial tables. Never archive PDF or RSS text."""
+import archive
 import datetime as dt
 import re, subprocess, time
 from email.utils import parsedate_to_datetime
@@ -38,49 +39,75 @@ def news(name,raw):
 
 def text_pdf(raw):
     if not raw.startswith(b'%PDF-'):raise ValueError('Kein PDF')
-    run=subprocess.run(['pdftotext','-layout','-f','1','-l','6','-','-'],input=raw,timeout=18,check=True,capture_output=True)
+    run=subprocess.run(['pdftotext','-layout','-f','1','-l','16','-','-'],input=raw,timeout=18,check=True,capture_output=True)
     return ' '.join(run.stdout.decode('utf-8').split())
 
-def metric(name,t):
-    # Different publishers reverse the current and prior-year columns.
-    number=r'(\d{1,3}(?:\.\d{3})+)'
-    if name=='Allianz':
-        m=re.search(r'9M 2026 .{0,6}Das gesamte Geschäftsvolumen beträgt (\d+,\d+) Milliarden Euro',t)
-        if m and 'ALLIANZ' in t:return 'Geschäftsvolumen',m[1]+' Mrd. €'
-    if name=='RWE':
-        m=re.search(r'Außenumsatz \(ohne Erdgas- / Stromsteuer\) Mio. € '+number,t)
-        if m and 'RWE-Konzerns' in t and 'Jan – Sep Jan – Sep +/– Jan – Dez 2026 2025' in t:return 'Außenumsatz ohne Erdgas- und Stromsteuer',m[1]+' Mio. €'
-    if name=='Bayer':
-        m=re.search(r'9M 2025 9M 2026 nominal wpb. Umsatzerlöse '+number+' '+number+r' [-–0-9,.]+ [-–0-9,.]+ '+number+' '+number,t)
-        if m and 'Bayer-Konzern' in t:return 'Umsatz',m[4]+' Mio. €'
-    if name=='Merck':
-        m=re.search(r'Jan.-Sept. 2026 Jan.-Sept. 2025 Veränderung Umsatzerlöse '+number+' '+number+r' [-–0-9,.]+ % '+number,t)
-        if m and 'Merck-Konzern' in t:return 'Umsatz',m[3]+' Mio. €'
-    if name=='Commerzbank':
-        m=re.search(r'30\.9\.2026 1\.1\. [–-] ?30\.9\.2025 Operatives Ergebnis \(Mio\. €\) (\d \d{3}) ',t)
-        if m and 'Commerzbank' in t:return 'Operatives Ergebnis',m[1].replace(' ','.')+' Mio. €'
+def metric(name,t,period=END):
+    year=int(period[:4])
+    prior=year-1
+    q=archive.ENDS.index(period[5:])+1
+    number=r'([−–-]?\d{1,3}(?:\.\d{3})*)'
+    day=['31.3','30.6','30.9','31.12'][q-1]
+    if name=='Allianz' and 'ALLIANZ' in t:
+        prefix=[r'(?:1Q|Q1|3M)',r'(?:6M|1H|H1)',r'9M',r'(?:12M|Gesamtjahr|FY)'][q-1]
+        m=re.search(prefix+f' {year} '+r'.{0,8}Das gesamte Geschäftsvolumen beträgt (\d+,\d+) Milliarden Euro',t,re.I)
+        if m:return 'Geschäftsvolumen',m[1]+' Mrd. €'
+    if name=='RWE' and 'RWE-Konzerns' in t:
+        span=['M(?:är|rz|ärz)','Jun[i]?','Sep[t]?','Dez'][q-1]
+        head=rf'Jan [–-] {span} Jan [–-] {span} .{{0,35}}?{year} {prior}'
+        if q==4:head=rf'{year} {prior} [+/–-]+'
+        m=re.search(head+r'.{0,320}?Außenumsatz \(ohne Erdgas- / Stromsteuer\) Mio. € '+number+r' ',t)
+        if m:return 'Außenumsatz ohne Erdgas- und Stromsteuer',m[1]+' Mio. €'
+    if name=='Bayer' and 'Bayer-Konzern' in t:
+        tag=['Q1 ',r'(?:6M|H1) ','9M ',''][q-1]
+        head=rf'{tag}{prior} {tag}{year} nominal wpb. Umsatzerlöse '
+        pair=number+' '+number
+        m=re.search(head+(pair+r' [-–0-9,.]+ [-–0-9,.]+ ' if q in (2,3) else '')+pair+r'(?= |$)',t)
+        if m:return 'Umsatz',m.groups()[-1]+' Mio. €'
+    if name=='Merck' and 'Merck-Konzern' in t:
+        tag=['Q1 ',r'Jan\.-Jun[i.]? ',r'Jan\.-Sept\. ',''][q-1]
+        head=rf'{tag}{year} {tag}{prior} Veränderung Umsatzerlöse '
+        m=re.search(head+(number+' '+number+r' [-–0-9,.]+ % ' if q in (2,3) else '')+number+r'(?= |$)',t)
+        if m:return 'Umsatz',m.groups()[-1]+' Mio. €'
+    if name=='Commerzbank' and 'Commerzbank' in t:
+        d=re.escape(day)
+        m=re.search(rf'{d}\.{year} 1\.1\. [–-] ?{d}\.{prior} Operatives Ergebnis \(Mio\. €\) ([−–-]?\d{{1,3}}(?: \d{{3}})?) ',t)
+        if m:return 'Operatives Ergebnis',m[1].replace(' ','.')+' Mio. €'
     raise ValueError('Spalten nicht erkannt')
 
-
-def read_fact(name,raw,today):
-    label,value=metric(name,text_pdf(raw))
-    return dict(period=END,url=PDF[name],label=label,value=value,checked=today.isoformat())
-
 def refresh(previous,radar):
-    # Rotate static disclosures. At most one request per run to the IR archive.
-    facts={s['company']:dict(s['fact9m']) for s in previous.values() if s.get('fact9m') and
-           s['fact9m']['url']==PDF.get(s['company']) and s['fact9m']['period']==END}
-    candidates=[name for name in PDF if PDF[name].startswith(IR)]
-    turn=min(candidates,key=lambda n:facts.get(n,{}).get('attempt',''))
-    for name in (turn,'RWE'):
-        old=facts.get(name,{})
-        if old.get('attempt') and (radar.TODAY-dt.date.fromisoformat(old['attempt'])).days<7:continue
+    today=radar.TODAY.isoformat()
+    facts={s['company']:dict(s.get('quarter') or s.get('fact9m') or {})
+           for s in previous.values() if s.get('company') in archive.ISIN}
+    # Two searches per run, oldest first. Allow at least 60 seconds between archive visits.
+    due=sorted(archive.ISIN,key=lambda n:facts.get(n,{}).get('attemptDay',''))
+    last=0
+    def pause():
+        nonlocal last
+        if last:time.sleep(max(0,61+last-time.monotonic()))
+        last=time.monotonic()
+    for name in due[:2]:
+        f=facts.setdefault(name,{})
+        if f.get('attemptDay')==today:continue
+        f['attemptDay']=today
         try:
-            facts[name]=read_fact(name,radar.get(PDF[name]),radar.TODAY)
+            pause()
+            end,url=archive.discover(name,radar.TODAY)
+            print('Archiv',name,end,flush=True)
+            f['searched']=today
+            f.pop('offline',None)
+            if end<=f.get('period','') or end<f.get('latest',''):continue
+            f.update(latest=end,link=url)
+            pause()
+            raw=radar.get(url,35000000)
+            t=text_pdf(raw)
+            if not re.search(r'Mio\.\s*(?:€|EUR|Euro)|Milliarden Euro',t):raise ValueError('Einheit')
+            label,value=metric(name,t,end)
+            f.update(period=end,url=url,label=label,value=value,checked=today)
+            for key in ('cached','latest','link'):f.pop(key,None)
         except Exception as exc:
-            print('Bericht',name,type(exc).__name__)
-            if old:old['cached']=True
-        if name in facts:facts[name]['attempt']=radar.TODAY.isoformat()
+            if f.get('searched')!=today:f['offline']=True
+            print('Quartalsprüfung',name,type(exc).__name__,str(exc)[:100])
     return facts
 
 def apply(results,previous,radar,facts):
@@ -89,10 +116,11 @@ def apply(results,previous,radar,facts):
         name=s['company']
         if name not in PDF:continue
         if name in facts:
-            f=s['fact9m']=facts[name]
+            f=s['quarter']=facts[name]
+            end=f.get('latest') or f.get('period')
             b=s['reports']
-            if (radar.TODAY-dt.date.fromisoformat(END)).days<=185 and b.get('date','')<END:
-                b.update(state='Fund',prior=b['state'],via='Berichtsstichtag',date=END,document=f['url'])
+            if end and (radar.TODAY-dt.date.fromisoformat(end)).days<=185 and b.get('date','')<end:
+                b.update(state='Fund',prior=b['state'],via='Berichtsstichtag',date=end,document=f.get('link') or f['url'])
         if name not in SITES:continue
         prev=previous.get(s['id'],{}).get('news',{})
         latest=[]

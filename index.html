@@ -232,11 +232,11 @@ select{min-width:0;text-overflow:ellipsis}
  <summary><b>Quellenmonitor</b><span id="pulse">Prüfung ausstehend</span><span class="arrow">⌄</span></summary>
  <div class="healthPanel">
   <div id="metrics"></div>
-  <div id="spread"></div><small>Die Kennzahlen beziehen sich auf die Hauptquellen. Für GLEIF-Unternehmen werden zusätzlich Berichte und Nachrichten geprüft. Datumsangaben sind Hinweise aus Link oder Titel. „Ergebnisbeleg 2026“ ist ein fester Verweis mit Stand Januar 2027, kein automatischer Treffer. Direktlink bedeutet, dass kein datierter Beitrag erkannt wurde. Ergänzende SEC-Meldungen über <a href="https://huggingface.co/datasets/ZipLime/sec-8k-events" target="_blank" rel="noopener noreferrer">ZipLime</a> (Apache 2.0). 2.02 kennzeichnet Ergebnisse. Andere Abschnitte erfassen separate Unternehmensereignisse. Maßgeblich ist der Einreichungstag. RSS-Hinweise von FinanzNachrichten.de sind Suchtreffer ohne Primärbestätigung. Nur direkte Treffer zählen als Fund. Für fünf DAX-Werte werden separat Kennzahlen aus hinterlegten Neunmonatsberichten ausgewiesen. Der Berichtsstichtag ist kein Veröffentlichungsdatum.</small>
+  <div id="spread"></div><small>Die Kennzahlen beziehen sich auf die Hauptquellen. Für GLEIF-Unternehmen werden zusätzlich Berichte und Nachrichten geprüft. Datumsangaben sind Hinweise aus Link oder Titel. „Ergebnisbeleg 2026“ ist ein fester Verweis mit Stand Januar 2027, kein automatischer Treffer. Direktlink bedeutet, dass kein datierter Beitrag erkannt wurde. Ergänzende SEC-Meldungen über <a href="https://huggingface.co/datasets/ZipLime/sec-8k-events" target="_blank" rel="noopener noreferrer">ZipLime</a> (Apache 2.0). 2.02 kennzeichnet Ergebnisse. Andere Abschnitte erfassen separate Unternehmensereignisse. Maßgeblich ist der Einreichungstag. RSS-Hinweise von FinanzNachrichten.de sind Suchtreffer ohne Primärbestätigung. Nur direkte Treffer zählen als Fund. Für fünf DAX-Werte sucht der Radar täglich im IR-Center nach deutschen Quartals-, Halbjahres- und Jahresberichten. Kennzahlen sind kumuliert. Der Berichtsstichtag ist kein Veröffentlichungsdatum.</small>
   <div id="controls">
    <input type="search" id="lookup" aria-label="Überwachte Unternehmen suchen" placeholder="Unternehmen oder Land suchen">
    <select id="area" aria-label="Überwachte Region"><option value="">Alle Regionen</option><option>Deutschland</option><option>Übriges Europa</option><option>USA</option><option>DAX 40</option></select>
-   <select id="state" aria-label="Quellenstatus"><option value="">Alle Quellen</option><option value="nine">Kennzahlen · 9M 2026</option><option value="rss">RSS-Ergänzungen</option><option value="extras">Zusatzquellen</option><option value="complete">Beide mit Fund</option><option value="limited">Teilweise oder ohne Fund</option><option value="press">Unternehmensnachrichten</option><option value="register">GLEIF · Register</option><option value="errors">Ausfälle</option><option value="older">Älter als 90 Tage</option><option value="signals">Neue Signale</option></select>
+   <select id="state" aria-label="Quellenstatus"><option value="">Alle Quellen</option><option value="nine">Quartalsberichte · 5 DAX-Werte</option><option value="rss">RSS-Ergänzungen</option><option value="extras">Zusatzquellen</option><option value="complete">Beide mit Fund</option><option value="limited">Teilweise oder ohne Fund</option><option value="press">Unternehmensnachrichten</option><option value="register">GLEIF · Register</option><option value="errors">Ausfälle</option><option value="older">Älter als 90 Tage</option><option value="signals">Neue Signale</option></select>
   </div>
   <p id="matches" aria-live="polite"></p>
   <div class="scroll"><table><thead><tr><th>Unternehmen ↗</th><th>Status</th><th>Letzter Erfolg</th><th>Letzter Eintrag</th><th>Geprüft</th><th>Neu</th></tr></thead><tbody id="registry"></tbody></table></div>
@@ -592,7 +592,7 @@ function showMonitor(){
  }
  function listSources(){
   const q=$('lookup').value.trim().toLowerCase(),a=$('area').value,s=$('state').value
-  const shown=all.filter(r=>(!a||area(r)===a||r.index===a)&&(!s||(s==='nine'?r.fact9m:s==='rss'?r.feed:s==='extras'?r.reports:s==='complete'?r.reports?.document&&r.news?.document:s==='limited'?r.reports&&(!r.reports.document||!r.news?.document):s==='press'?(!r.id.startsWith('lei-')||r.news?.document):s==='register'?r.id.startsWith('lei-'):s==='errors'?!r.ok:s==='older'?r.ok&&r.stale:r.new>0))&&[r.company,r.country,r.publisher,r.industry].join(' ').toLowerCase().includes(q))
+  const shown=all.filter(r=>(!a||area(r)===a||r.index===a)&&(!s||(s==='nine'?(r.quarter||r.fact9m):s==='rss'?r.feed:s==='extras'?r.reports:s==='complete'?r.reports?.document&&r.news?.document:s==='limited'?r.reports&&(!r.reports.document||!r.news?.document):s==='press'?(!r.id.startsWith('lei-')||r.news?.document):s==='register'?r.id.startsWith('lei-'):s==='errors'?!r.ok:s==='older'?r.ok&&r.stale:r.new>0))&&[r.company,r.country,r.publisher,r.industry].join(' ').toLowerCase().includes(q))
   shown.sort((a,b)=>a.ok-b.ok||a.company.localeCompare(b.company,'de'))
   $('matches').textContent=shown.length+' von '+all.length+' Unternehmen · Klick auf den Namen öffnet die Hauptquelle'
   $('registry').replaceChildren()
@@ -610,11 +610,20 @@ function showMonitor(){
      if(x.prior&&x.prior!=='Fund')add(box,'span','',' (Primärseite: '+x.prior+')')
     }else add(box,'span','',' · '+x.state)
    }
-   if(r.fact9m){
-    const f=r.fact9m,box=add(td,'small','')
-    const ref=add(box,'a','','Jan–Sep 2026 · '+f.label+' '+f.value+' ↗')
-    ref.href=f.url;ref.target='_blank';ref.rel='noopener noreferrer'
-    add(td,'small','',(f.cached?'Gespeicherter Stand · ':'PDF geprüft · ')+formatDate(f.checked))
+   if(r.quarter||r.fact9m){
+    const f=r.quarter||r.fact9m
+    const period=d=>({'03':'Jan–Mär','06':'Jan–Jun','09':'Jan–Sep','12':'Gesamtjahr'}[d.slice(5,7)]+' '+d.slice(0,4))
+    const link=(url,label)=>{
+     const ref=add(add(td,'small',''),'a','',label+' ↗')
+     ref.href=url;ref.target='_blank';ref.rel='noopener noreferrer'
+    }
+    if(f.latest)link(f.link,period(f.latest)+' · Bericht gefunden, Kennzahl ungeprüft')
+    if(f.period){
+     link(f.url,period(f.period)+' · '+f.label+' '+f.value)
+     add(td,'small','','PDF geprüft · '+formatDate(f.checked))
+    }
+    if(f.offline)add(td,'small','error','Archivprüfung fehlgeschlagen · erneuter Versuch folgt')
+    else if(f.searched)add(td,'small','','Archiv geprüft · '+formatDate(f.searched))
    }
    if(r.newsOffline)add(td,'small','error','Zusätzlicher Nachrichtenkanal nicht erreichbar')
    if(r.feed){

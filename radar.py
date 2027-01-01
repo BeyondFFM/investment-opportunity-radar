@@ -44,10 +44,10 @@ def valid_link(key,link):
         return url.path.startswith(('/de' if key.startswith('ch-') else '')+'/pm/'+key[3:]+'/')
     return url.path.startswith(('/news-events/press-releases/','/releases/'))
 
-def get(url):
+def get(url,limit=5000000):
     req = urllib.request.Request(url, headers={'User-Agent':'BeyondFFM InvestmentRadar contact https://github.com/BeyondFFM/investment-opportunity-radar/issues'})
     with urllib.request.urlopen(req,timeout=10) as response:
-        return response.read(5000000)
+        return response.read(limit)
 
 def recent(date):
     return 0 <= (TODAY-date).days < 7
