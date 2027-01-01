@@ -1,12 +1,12 @@
 id;company;reports;news
-lei-549300JSX0Z4CW0V5023;Adidas;https://www.adidas-group.com/en/investors/financial-publications/financial-results;https://www.adidas-group.com/en/media/press-releases
+lei-549300JSX0Z4CW0V5023;Adidas;https://www.adidas-group.com/en/investors;https://www.adidas-group.com/en/media/press-releases
 lei-MINO79WLOO247M1IL051;Airbus;https://www.airbus.com/en/investors;https://www.airbus.com/en/newsroom/press-releases
 lei-529900K9B0N5BT694847;Allianz;https://www.allianz.com/en/investor_relations/results-reports/results.html;https://www.allianz.com/en/press/news.html
 lei-529900PM64WH8AF1E917;BASF;https://www.basf.com/global/en/investors/calendar-and-publications/reporting;https://www.basf.com/global/en/media/news-releases
 lei-549300J4U55H3WP1XT59;Bayer;https://www.bayer.com/en/investors/financial-reports/quarterly-reports;https://www.bayer.com/media/en-us/investor-news
-lei-YEH5ZCD6E441RHVHD759;BMW;https://www.bmwgroup.com/en/investor-relations/company-reports.html;https://www.press.bmwgroup.com/global
+lei-YEH5ZCD6E441RHVHD759;BMW;https://www.bmwgroup.com/en/investor-relations/company-reports.html;https://newsroom.bmwgroup.com/global/
 lei-NNROIXVWJ7CPSR27SV97;Brenntag;https://corporate.brenntag.com/en/investor-relations/publications-and-events/financial-publications/;https://corporate.brenntag.com/en/media/news/
-lei-851WYGNLUQLFZBSYGB56;Commerzbank;https://investor-relations.commerzbank.com/financial-publications;https://investor-relations.commerzbank.com/news
+lei-851WYGNLUQLFZBSYGB56;Commerzbank;https://investor-relations.commerzbank.com/quarterly-results;https://investor-relations.commerzbank.com/news
 lei-529900A7YD9C0LLXM621;Continental;https://www.continental.com/en/investors/reports-presentations/financial-reports/;https://www.continental.com/en/press/press-releases/
 lei-529900PW78JIYOUBSR24;Daimler Truck;https://www.daimlertruck.com/en/investors/reports/financial-reports;https://www.daimlertruck.com/en/newsroom/news-stories
 lei-7LTWFZYICNSX8D621K86;Deutsche Bank;https://investor-relations.db.com/reports-and-events/quarterly-results;https://www.db.com/media/news
@@ -29,7 +29,7 @@ lei-529900QBVWXMWANH7H45;Siemens Healthineers;https://www.siemens-healthineers.c
 lei-529900D82I6R9601CF26;Symrise;https://www.symrise.com/investors/financial-results/;https://www.symrise.com/newsroom/press-releases/
 lei-529900NNUPAGGOMPXZ31;Volkswagen;https://www.volkswagen-group.com/en/financial-reports-18134;https://www.volkswagen-group.com/en/press-releases
 lei-5299005A2ZEP6AP7KM81;Vonovia;https://www.vonovia.com/en/investors/news-and-publications/results-presentations;https://www.vonovia.com/en/press/press-releases
-lei-529900YRFFGH5AXU4S86;Zalando;https://corporate.zalando.com/en/investor-relations/financial-reporting;https://corporate.zalando.com/en/newsroom
+lei-529900YRFFGH5AXU4S86;Zalando;https://corporate.zalando.com/en/investor-relations/financial-reporting;https://corporate.zalando.com/en/newsroom/news-stories
 lei-ZXTILKJKG63JELOEG630;Amazon;https://ir.aboutamazon.com/quarterly-results/default.aspx;https://press.aboutamazon.com/company-news
 lei-54930043XZGB27CTOV49;Tesla;https://ir.tesla.com/;https://ir.tesla.com/press?view=all
 lei-549300WV6GIDOZJTV909;Broadcom;https://investors.broadcom.com/financial-information/quarterly-results;https://investors.broadcom.com/news-releases
@@ -50,8 +50,8 @@ lei-549300GHBMY8T5GXDE41;UnitedHealth Group;https://www.unitedhealthgroup.com/in
 lei-54930015RAQRRZ5ZGJ91;Vertex Pharmaceuticals;https://investors.vrtx.com/financial-information/quarterly-results;https://investors.vrtx.com/news-releases
 lei-62QBXGPJ34PQ72Z12S66;Amgen;https://investors.amgen.com/financial-information/quarterly-results;https://www.amgen.com/newsroom/press-releases
 lei-WDJNR2L6D8RWOEB8T652;Texas Instruments;https://investor.ti.com/financial-information/quarterly-results;https://investor.ti.com/news-releases
-lei-H1J8DDZKZP6H7RWC0H53;Qualcomm;https://investor.qualcomm.com/financial-information/quarterly-results;https://investor.qualcomm.com/news-events/press-releases
-lei-B3DXGBC8GAIYWI2Z0172;Micron Technology;https://investors.micron.com/quarterly-results;https://investors.micron.com/news-releases
+lei-H1J8DDZKZP6H7RWC0H53;Qualcomm;https://investor.qualcomm.com/;https://investor.qualcomm.com/news-events/press-releases
+lei-B3DXGBC8GAIYWI2Z0172;Micron Technology;https://investors.micron.com/quarterly-results;https://investors.micron.com/news/
 lei-549300LKFJ962MZ46593;Cisco Systems;https://investor.cisco.com/financial-information/financial-results/default.aspx;https://newsroom.cisco.com/c/r/newsroom/en/us/press-releases.html
 lei-FU4LY2G4933NH2E1CP29;Adobe;https://www.adobe.com/investor-relations/financial-documents.html;https://news.adobe.com/
 lei-1Z4GXXU7ZHVWFCD8TV52;Oracle;https://investor.oracle.com/financial-reporting/quarterly-reports/default.aspx;https://www.oracle.com/news/
@@ -60,12 +60,12 @@ lei-Y87794H0US1R65VBXU25;Walmart;https://stock.walmart.com/financials/quarterly-
 lei-29DX7H14B9S6O3FD6V18;Costco;https://investor.costco.com/financials/quarterly-results/default.aspx;https://investor.costco.com/news/default.aspx
 lei-54930070NSV60J38I987;General Motors;https://investor.gm.com/financial-information/quarterly-results;https://investor.gm.com/news-releases
 lei-FJSUNZKFNQ5YPJ5OT455;PepsiCo;https://www.pepsico.com/investors/financial-information/quarterly-earnings;https://www.pepsico.com/newsroom/press-releases
-lei-2572IBTT8CCZW6AU4141;Procter & Gamble;https://www.pginvestor.com/financials/annual-reports/default.aspx;https://www.pginvestor.com/news/default.aspx
+lei-2572IBTT8CCZW6AU4141;Procter & Gamble;https://www.pginvestor.com/financials/sec-filings/default.aspx;https://www.pginvestor.com/news/default.aspx
 lei-UE2136O97NLB5BYP9H04;McDonald’s;https://corporate.mcdonalds.com/corpmcd/investors/financial-information.html;https://corporate.mcdonalds.com/corpmcd/our-stories/press-releases.html
 lei-OQSJ1DU9TAOC51A47K68;Starbucks;https://investor.starbucks.com/financial-data/quarterly-results/default.aspx;https://about.starbucks.com/press/press-releases/
 lei-J3WHBG0MTS7O8ZVMDC91;Exxon Mobil;https://investor.exxonmobil.com/earnings;https://investor.exxonmobil.com/company-information/press-releases
-lei-20S05OYHG0MQM4VUIC57;Ford Motor;https://shareholder.ford.com/Investors/financials/quarterly-results/default.aspx;https://shareholder.ford.com/Home/default.aspx
-lei-254900RHL9MEUS5NKX63;NextEra Energy;https://www.investor.nexteraenergy.com/financial-information/quarterly-results;https://www.investor.nexteraenergy.com/news-and-events/news-releases
+lei-20S05OYHG0MQM4VUIC57;Ford Motor;https://shareholder.ford.com/financials/default.aspx;https://shareholder.ford.com/Home/default.aspx
+lei-254900RHL9MEUS5NKX63;NextEra Energy;https://www.investor.nexteraenergy.com/;https://www.investor.nexteraenergy.com/news-and-events/news-releases
 lei-WRJR7GS4GTRECRRTVX92;Caterpillar;https://investors.caterpillar.com/financials/quarterly-results/default.aspx;https://www.caterpillar.com/en/news/corporate-press-releases.html
 lei-PWFTNG3EI0Y73OXWDH08;Deere & Company;https://investor.deere.com/home/default.aspx;https://www.deere.com/en-us/our-company/newsroom/
 lei-I07WOS4YJ0N7YRFE7309;RTX;https://investors.rtx.com/financial-information/quarterly-results;https://www.rtx.com/news
