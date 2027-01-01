@@ -1,4 +1,4 @@
-"""Issuer RSS monitor. Persist facts and operating metrics, never feed text."""
+"""Issuer and register monitor. Persist facts and operating metrics, never feed text."""
 import csv
 import datetime as dt
 import json
@@ -21,6 +21,8 @@ FEEDS={s['id']:(s['company'],s['industry']) for s in SOURCES}
 COUNTRY={s['id']:s['country'] for s in SOURCES}
 
 def endpoint(key):
+    if key.startswith('sec-'):return 'https://data.sec.gov/submissions/CIK'+key[4:]+'.json'
+    if key.startswith('lei-'):return 'https://api.gleif.org/api/v1/lei-records/'+key[4:]
     if key.startswith('ci-'):
         return 'https://news.cision.com/'+key[3:]+'/ListItems?format=rss'
     if key.startswith(('de-','ch-')):
@@ -164,13 +166,89 @@ def rss(host,issuer,raw,status=None):
     status['stale']=(TODAY-latest).days>90
 
 
+def filings(key,raw,status):
+    data=json.loads(raw)
+    if int(key[4:])!=int(data['cik']) or not data['name']:raise ValueError('CIK')
+    status['publisher']='SEC · '+data['name']
+    recent_forms=data['filings']['recent']
+    latest=None
+    for form,date,acc,items in zip(*(recent_forms[k] for k in ('form','filingDate','accessionNumber','items'))):
+        if form not in ('8-K','10-Q','10-K') or not re.fullmatch(r'\d{10}-\d{2}-\d{6}',acc):continue
+        day=dt.date.fromisoformat(date)
+        if day>TODAY:continue
+        latest=max(day,latest or day)
+        status['read']+=1
+        if not recent(day):continue
+        status['checked']+=1
+        name,sector=FEEDS[key]
+        match=set(items.replace(' ','').split(','))
+        if form in ('10-K','10-Q') or '2.02' in match:
+            kind={'10-K':'Jahresbericht','10-Q':'Quartalsbericht','8-K':'Ergebnismeldung'}[form]
+            detail=kind+' eingereicht'
+            analysis='Der Vergleich von operativem Cashflow und Ergebnis kann die Ertragsqualität zeigen.'
+            risk='Die Einreichung allein belegt kein Wachstum.'
+            gap='Wie stark prägen Einmaleffekte das Ergebnis?'
+        elif '2.01' in match:
+            kind='Transaktion'
+            detail='Vollzug eines Erwerbs oder einer Veräußerung gemeldet'
+            analysis='Die Transaktion kann die künftige Zusammensetzung des Geschäfts verändern.'
+            risk='Aus der Meldekategorie folgt keine Aussage über den Wertbeitrag.'
+            gap='Welche Vermögenswerte, Kosten und Zahlungsströme sind betroffen?'
+        elif '1.01' in match:
+            kind='Vertrag'
+            detail='Abschluss einer wesentlichen Vereinbarung gemeldet'
+            analysis='Die Vereinbarung kann künftige Zahlungsströme binden.'
+            risk='Auch eine Finanzierung kann diesen Meldetatbestand erfüllen.'
+            gap='Welche Laufzeit und finanziellen Verpflichtungen wurden vereinbart?'
+        else:continue
+        link=f"https://www.sec.gov/Archives/edgar/data/{int(data['cik'])}/{acc.replace('-','')}/{acc}-index.htm"
+        fact=f'{name} hat bei der SEC Folgendes gemeldet – {detail} ({form}).'
+        row=signal(name,sector,day,link,kind,detail,fact,fact,analysis,risk,gap,'SEC · '+form)
+        row['sources'][0]['publisher']=status['publisher']
+        yield row
+    if not latest:raise ValueError('Keine Finanzberichte')
+    status.update(latest=latest.isoformat(),stale=(TODAY-latest).days>90)
+
+def register(key,raw,status):
+    record=json.loads(raw)['data']
+    if record['id']!=key[4:]:raise ValueError('LEI')
+    attrs=record['attributes']
+    entity=attrs['entity']
+    stamp=dt.datetime.fromisoformat(attrs['registration']['lastUpdateDate'].replace('Z','+00:00')).astimezone(ZONE).date()
+    if stamp>TODAY:raise ValueError('Datum')
+    status.update(publisher='GLEIF · Register',latest=stamp.isoformat(),stale=(TODAY-stamp).days>90,read=1)
+    events={'CHANGE_LEGAL_FORM':'Rechtsformwechsel','MERGERS_AND_ACQUISITIONS':'Fusion oder Übernahme','DEMERGER':'Aufspaltung','LIQUIDATION':'Liquidation','BANKRUPTCY':'Insolvenz','DISSOLUTION':'Auflösung','CHANGE_LEGAL_NAME':'Namensänderung'}
+    for group in entity.get('eventGroups') or []:
+        for ev in group['events']:
+            if not ev.get('effectiveDate') or ev['status']!='COMPLETED':continue
+            day=dt.datetime.fromisoformat(ev['effectiveDate'].replace('Z','+00:00')).astimezone(ZONE).date()
+            if not recent(day):continue
+            status['checked']+=1
+            if ev['type'] not in events:continue
+            name,sector=FEEDS[key]
+            kind=events[ev['type']]
+            fact=f'GLEIF verzeichnet für {name} das abgeschlossene Ereignis „{kind}“.'
+            url='https://search.gleif.org/#/record/'+key[4:]
+            row=signal(name,sector,day,url,kind,kind+' im Register',fact,fact,
+                'Für die Zuordnung bestehender Verpflichtungen ist die rechtliche Kontinuität zu prüfen.',
+                'Eine Registeränderung allein belegt keine operative Veränderung.',
+                'Welche Verträge und Tochtergesellschaften sind konkret betroffen?','GLEIF · Register',kind in ('Insolvenz','Liquidation','Auflösung'))
+            row['region']=COUNTRY[key]
+            row['sources'][0]['publisher']='GLEIF'
+            row['reasons']['evidence_strength']='Ein Registerbeleg ohne unabhängige Bestätigung.'
+            yield row
+
+
 def scan(source,previous):
     key=source['id']
     url=endpoint(key)
     old=previous.get(key,{})
     result=dict(**source,url=url,ok=False,last=old.get('last'),latest=old.get('latest'),read=0,checked=0,new=0,duplicates=0)
     try:
-        records=list(rss(key,FEEDS[key],get(url),result))
+        raw=get(url)
+        if key.startswith('sec-'):records=list(filings(key,raw,result))
+        elif key.startswith('lei-'):records=list(register(key,raw,result))
+        else:records=list(rss(key,FEEDS[key],raw,result))
         result.update(ok=True,last=NOW.isoformat(timespec='minutes'))
         return result,records
     except Exception as exc:
@@ -201,7 +279,10 @@ def encode(data):
 def update(html,results):
     start=html.index('const rows=')+len('const rows=')
     rows,size=json.JSONDecoder().raw_decode(html[start:])
-    urls={q['url'].split('#')[0] for r in rows for q in r['sources']}
+    def identity(r,q):
+        if q.get('publisher')=='GLEIF':return (q['url'],r['date'],r['signal_type'])
+        return q['url'].split('#')[0]
+    urls={identity(r,q) for r in rows for q in r['sources']}
     keys={(r['company'],r['date'],r['signal_type'],r['summary']) for r in rows}
     new=[]
     checks=[]
@@ -209,7 +290,7 @@ def update(html,results):
         checks.append(status)
         for r in records:
             key=(r['company'],r['date'],r['signal_type'],r['summary'])
-            url=r['sources'][0]['url'].split('#')[0]
+            url=identity(r,r['sources'][0])
             if url in urls or key in keys:
                 status['duplicates']+=1
                 continue

@@ -1,116 +1,201 @@
-id;company;country;industry
-de-9077;Deutsche Telekom;Deutschland;Telekommunikation
-de-21767;ProSiebenSat.1;Deutschland;Medien
-de-157662;1&1;Deutschland;Telekommunikation
-de-9276;Fresenius;Deutschland;Gesundheit
-de-31522;Fraport;Deutschland;Flughäfen
-de-30097;DHL Group;Deutschland;Logistik
-de-65489;freenet;Deutschland;Telekommunikation
-de-8057;Beiersdorf;Deutschland;Konsumgüter
-de-108695;E.ON;Deutschland;Energie
-de-8044;Heidelberg Materials;Deutschland;Baustoffe
-de-17888;Infineon;Deutschland;Halbleiter
-de-117011;HelloFresh;Deutschland;Lebensmittel
-de-160685;IONOS;Deutschland;Cloud
-de-31321;Scout24;Deutschland;Immobilienportale
-de-14214;Deutsche Pfandbriefbank;Deutschland;Banken
-de-9439;Vossloh;Deutschland;Bahntechnik
-de-18152;Fielmann;Deutschland;Augenoptik
-ch-100001009;BKW;Schweiz;Energie
-ch-100004287;Valiant;Schweiz;Banken
-ch-100054020;Adecco;Schweiz;Personaldienstleistungen
-de-6984;Stellantis;Niederlande;Automobil
-de-71182;Sanofi;Frankreich;Pharma
-de-59133;ING;Niederlande;Banken
-de-24435;Unilever;Großbritannien;Konsumgüter
-de-118446;Philips;Niederlande;Medizintechnik
-de-42535;BP;Großbritannien;Energie
-de-53326;Shell;Großbritannien;Energie
-de-80251;Schneider Electric;Frankreich;Elektrotechnik
-de-19187;Heineken;Niederlande;Getränke
-de-43172;Vodafone;Großbritannien;Telekommunikation
-de-56051;Telefónica;Spanien;Telekommunikation
-ci-volvo-car-ab--publ-;Volvo Cars;Schweden;Automobil
-ci-assa-abloy;ASSA ABLOY;Schweden;Sicherheitstechnik
-ci-ab-volvo;Volvo Group;Schweden;Nutzfahrzeuge
-ci-skanska;Skanska;Schweden;Bau
-ci-ncc;NCC;Schweden;Bau
-ci-peab;Peab;Schweden;Bau
-ci-sandvik;Sandvik;Schweden;Maschinenbau
-ci-atlas-copco;Atlas Copco;Schweden;Maschinenbau
-ci-hexagon;Hexagon;Schweden;Messtechnik
-ci-ericsson;Ericsson;Schweden;Telekommunikation
-ci-telia-company;Telia;Schweden;Telekommunikation
-ci-saab;Saab;Schweden;Luftfahrt
-ci-electrolux-group;Electrolux;Schweden;Haushaltsgeräte
-ci-husqvarna-group;Husqvarna;Schweden;Maschinenbau
-ci-alfa-laval;Alfa Laval;Schweden;Maschinenbau
-ci-ssab;SSAB;Schweden;Stahl
-ci-boliden;Boliden;Schweden;Bergbau
-ci-holmen;Holmen;Schweden;Forstwirtschaft
-ci-stora-enso-oyj;Stora Enso;Finnland;Forstwirtschaft
-ci-fortum;Fortum;Finnland;Energie
-ci-neste;Neste;Finnland;Energie
-ci-valmet-oyj;Valmet;Finnland;Maschinenbau
-ci-metso-corporation;Metso;Finnland;Maschinenbau
-ci-outokumpu-oyj;Outokumpu;Finnland;Stahl
-ci-nokian-tyres;Nokian Tyres;Finnland;Reifen
-ci-finnair;Finnair;Finnland;Luftfahrt
-ci-elisa-oyj;Elisa;Finnland;Telekommunikation
-ci-nordea;Nordea;Finnland;Banken
-ci-handelsbanken;Handelsbanken;Schweden;Banken
-ci-swedbank;Swedbank;Schweden;Banken
-ci-seb;SEB;Schweden;Banken
-ci-eqt;EQT;Schweden;Beteiligungen
-ci-fastighets-ab-balder;Balder;Schweden;Immobilien
-ci-fabege;Fabege;Schweden;Immobilien
-ci-catena;Catena;Schweden;Immobilien
-ci-corem-property-group;Corem;Schweden;Immobilien
-ci-sweco;Sweco;Schweden;Ingenieurwesen
-ci-afry;AFRY;Schweden;Ingenieurwesen
-ci-addtech;Addtech;Schweden;Industrie
-ci-securitas;Securitas;Schweden;Sicherheitsdienste
-ci-loomis-ab;Loomis;Schweden;Sicherheitsdienste
-ci-axfood;Axfood;Schweden;Einzelhandel
-ci-essity;Essity;Schweden;Hygiene
-ci-sca;SCA;Schweden;Forstwirtschaft
-ci-biogaia;BioGaia;Schweden;Biotechnologie
-ci-getinge;Getinge;Schweden;Medizintechnik
-ci-sectra;Sectra;Schweden;Medizintechnik
-ci-arjo;Arjo;Schweden;Medizintechnik
-ci-astrazeneca;AstraZeneca;Großbritannien;Pharma
-ci-dnb-bank-asa;DNB;Norwegen;Banken
-ci-yara-international-asa;Yara;Norwegen;Düngemittel
-ci-nel-asa;Nel;Norwegen;Wasserstoff
-ci-tomra-systems-asa;Tomra;Norwegen;Recycling
-ci-kid-asa;Kid;Norwegen;Einzelhandel
-ci-storebrand-asa;Storebrand;Norwegen;Versicherungen
-ci-vestas-wind-systems-a-s;Vestas Wind Systems;Dänemark;Windenergie
-ci-kemira-oyj;Kemira;Finnland;Chemie
-ci-tokmanni-group-oyj;Tokmanni;Finnland;Einzelhandel
-investors.coca-colacompany.com;Coca-Cola;USA;Getränke
-ir.jobyaviation.com;Joby Aviation;USA;Luftfahrt
-ir.spire.com;Spire Global;USA;Raumfahrt
-ir.aurora.tech;Aurora Innovation;USA;Fahrzeugtechnik
-ir.workhorse.com;Workhorse;USA;Nutzfahrzeuge
-ir.blinkcharging.com;Blink Charging;USA;Ladetechnik
-ir.bigbear.ai;BigBear.ai;USA;Software
-ir.ibioinc.com;iBio;USA;Biotechnologie
-ir.tonixpharma.com;Tonix Pharmaceuticals;USA;Pharma
-investor.amctheatres.com;AMC Entertainment;USA;Kino
-ir.cinemark.com;Cinemark;USA;Kino
-ir.rdw.com;Redwire;USA;Raumfahrt
-ir.mara.com;MARA;USA;Energie und Rechenzentren
-ir.amprius.com;Amprius;USA;Batterietechnik
-investors.delltechnologies.com;Dell Technologies;USA;Computertechnik
-ir.amd.com;AMD;USA;Halbleiter
-www.intc.com;Intel;USA;Halbleiter
-investor.marvell.com;Marvell;USA;Halbleiter
-investors.nike.com;Nike;USA;Sportartikel
-nvidianews.nvidia.com;NVIDIA;USA;Halbleiter
-ci-citycon-oyj;Citycon;Finnland;Immobilien
-ci-yit-oyj;YIT;Finnland;Bau
-ci-wallenstam;Wallenstam;Schweden;Immobilien
-ci-nordnet;Nordnet;Schweden;Finanzdienstleistungen
-ci-balco-group-ab;Balco;Schweden;Bau
-ci-bravida-holding-ab;Bravida;Schweden;Gebäudetechnik
+id;company;country;industry;index
+de-9077;Deutsche Telekom;Deutschland;Telekommunikation;DAX 40
+de-21767;ProSiebenSat.1;Deutschland;Medien;
+de-157662;1&1;Deutschland;Telekommunikation;
+de-9276;Fresenius;Deutschland;Gesundheit;DAX 40
+de-31522;Fraport;Deutschland;Flughäfen;
+de-30097;DHL Group;Deutschland;Logistik;DAX 40
+de-65489;freenet;Deutschland;Telekommunikation;
+de-8057;Beiersdorf;Deutschland;Konsumgüter;DAX 40
+de-108695;E.ON;Deutschland;Energie;DAX 40
+de-8044;Heidelberg Materials;Deutschland;Baustoffe;DAX 40
+de-17888;Infineon;Deutschland;Halbleiter;DAX 40
+de-117011;HelloFresh;Deutschland;Lebensmittel;
+de-160685;IONOS;Deutschland;Cloud;
+de-31321;Scout24;Deutschland;Immobilienportale;DAX 40
+de-14214;Deutsche Pfandbriefbank;Deutschland;Banken;
+de-9439;Vossloh;Deutschland;Bahntechnik;
+de-18152;Fielmann;Deutschland;Augenoptik;
+ch-100001009;BKW;Schweiz;Energie;
+ch-100004287;Valiant;Schweiz;Banken;
+ch-100054020;Adecco;Schweiz;Personaldienstleistungen;
+de-6984;Stellantis;Niederlande;Automobil;
+de-71182;Sanofi;Frankreich;Pharma;
+de-59133;ING;Niederlande;Banken;
+de-24435;Unilever;Großbritannien;Konsumgüter;
+de-118446;Philips;Niederlande;Medizintechnik;
+de-42535;BP;Großbritannien;Energie;
+de-53326;Shell;Großbritannien;Energie;
+de-80251;Schneider Electric;Frankreich;Elektrotechnik;
+de-19187;Heineken;Niederlande;Getränke;
+de-43172;Vodafone;Großbritannien;Telekommunikation;
+de-56051;Telefónica;Spanien;Telekommunikation;
+ci-volvo-car-ab--publ-;Volvo Cars;Schweden;Automobil;
+ci-assa-abloy;ASSA ABLOY;Schweden;Sicherheitstechnik;
+ci-ab-volvo;Volvo Group;Schweden;Nutzfahrzeuge;
+ci-skanska;Skanska;Schweden;Bau;
+ci-ncc;NCC;Schweden;Bau;
+ci-peab;Peab;Schweden;Bau;
+ci-sandvik;Sandvik;Schweden;Maschinenbau;
+ci-atlas-copco;Atlas Copco;Schweden;Maschinenbau;
+ci-hexagon;Hexagon;Schweden;Messtechnik;
+ci-ericsson;Ericsson;Schweden;Telekommunikation;
+ci-telia-company;Telia;Schweden;Telekommunikation;
+ci-saab;Saab;Schweden;Luftfahrt;
+ci-electrolux-group;Electrolux;Schweden;Haushaltsgeräte;
+ci-husqvarna-group;Husqvarna;Schweden;Maschinenbau;
+ci-alfa-laval;Alfa Laval;Schweden;Maschinenbau;
+ci-ssab;SSAB;Schweden;Stahl;
+ci-boliden;Boliden;Schweden;Bergbau;
+ci-holmen;Holmen;Schweden;Forstwirtschaft;
+ci-stora-enso-oyj;Stora Enso;Finnland;Forstwirtschaft;
+ci-fortum;Fortum;Finnland;Energie;
+ci-neste;Neste;Finnland;Energie;
+ci-valmet-oyj;Valmet;Finnland;Maschinenbau;
+ci-metso-corporation;Metso;Finnland;Maschinenbau;
+ci-outokumpu-oyj;Outokumpu;Finnland;Stahl;
+ci-nokian-tyres;Nokian Tyres;Finnland;Reifen;
+ci-finnair;Finnair;Finnland;Luftfahrt;
+ci-elisa-oyj;Elisa;Finnland;Telekommunikation;
+ci-nordea;Nordea;Finnland;Banken;
+ci-handelsbanken;Handelsbanken;Schweden;Banken;
+ci-swedbank;Swedbank;Schweden;Banken;
+ci-seb;SEB;Schweden;Banken;
+ci-eqt;EQT;Schweden;Beteiligungen;
+ci-fastighets-ab-balder;Balder;Schweden;Immobilien;
+ci-fabege;Fabege;Schweden;Immobilien;
+ci-catena;Catena;Schweden;Immobilien;
+ci-corem-property-group;Corem;Schweden;Immobilien;
+ci-sweco;Sweco;Schweden;Ingenieurwesen;
+ci-afry;AFRY;Schweden;Ingenieurwesen;
+ci-addtech;Addtech;Schweden;Industrie;
+ci-securitas;Securitas;Schweden;Sicherheitsdienste;
+ci-loomis-ab;Loomis;Schweden;Sicherheitsdienste;
+ci-axfood;Axfood;Schweden;Einzelhandel;
+ci-essity;Essity;Schweden;Hygiene;
+ci-sca;SCA;Schweden;Forstwirtschaft;
+ci-biogaia;BioGaia;Schweden;Biotechnologie;
+ci-getinge;Getinge;Schweden;Medizintechnik;
+ci-sectra;Sectra;Schweden;Medizintechnik;
+ci-arjo;Arjo;Schweden;Medizintechnik;
+ci-astrazeneca;AstraZeneca;Großbritannien;Pharma;
+ci-dnb-bank-asa;DNB;Norwegen;Banken;
+ci-yara-international-asa;Yara;Norwegen;Düngemittel;
+ci-nel-asa;Nel;Norwegen;Wasserstoff;
+ci-tomra-systems-asa;Tomra;Norwegen;Recycling;
+ci-kid-asa;Kid;Norwegen;Einzelhandel;
+ci-storebrand-asa;Storebrand;Norwegen;Versicherungen;
+ci-vestas-wind-systems-a-s;Vestas Wind Systems;Dänemark;Windenergie;
+ci-kemira-oyj;Kemira;Finnland;Chemie;
+ci-tokmanni-group-oyj;Tokmanni;Finnland;Einzelhandel;
+investors.coca-colacompany.com;Coca-Cola;USA;Getränke;
+ir.jobyaviation.com;Joby Aviation;USA;Luftfahrt;
+ir.spire.com;Spire Global;USA;Raumfahrt;
+ir.aurora.tech;Aurora Innovation;USA;Fahrzeugtechnik;
+ir.workhorse.com;Workhorse;USA;Nutzfahrzeuge;
+ir.blinkcharging.com;Blink Charging;USA;Ladetechnik;
+ir.bigbear.ai;BigBear.ai;USA;Software;
+ir.ibioinc.com;iBio;USA;Biotechnologie;
+ir.tonixpharma.com;Tonix Pharmaceuticals;USA;Pharma;
+investor.amctheatres.com;AMC Entertainment;USA;Kino;
+ir.cinemark.com;Cinemark;USA;Kino;
+ir.rdw.com;Redwire;USA;Raumfahrt;
+ir.mara.com;MARA;USA;Energie und Rechenzentren;
+ir.amprius.com;Amprius;USA;Batterietechnik;
+investors.delltechnologies.com;Dell Technologies;USA;Computertechnik;
+ir.amd.com;AMD;USA;Halbleiter;
+www.intc.com;Intel;USA;Halbleiter;
+investor.marvell.com;Marvell;USA;Halbleiter;
+investors.nike.com;Nike;USA;Sportartikel;
+nvidianews.nvidia.com;NVIDIA;USA;Halbleiter;
+ci-citycon-oyj;Citycon;Finnland;Immobilien;
+ci-yit-oyj;YIT;Finnland;Bau;
+ci-wallenstam;Wallenstam;Schweden;Immobilien;
+ci-nordnet;Nordnet;Schweden;Finanzdienstleistungen;
+ci-balco-group-ab;Balco;Schweden;Bau;
+ci-bravida-holding-ab;Bravida;Schweden;Gebäudetechnik;
+lei-549300JSX0Z4CW0V5023;Adidas;Deutschland;Sportartikel;DAX 40
+lei-MINO79WLOO247M1IL051;Airbus;Niederlande;Luftfahrt;DAX 40
+lei-529900K9B0N5BT694847;Allianz;Deutschland;Versicherungen;DAX 40
+lei-529900PM64WH8AF1E917;BASF;Deutschland;Chemie;DAX 40
+lei-549300J4U55H3WP1XT59;Bayer;Deutschland;Pharma;DAX 40
+lei-YEH5ZCD6E441RHVHD759;BMW;Deutschland;Automobil;DAX 40
+lei-NNROIXVWJ7CPSR27SV97;Brenntag;Deutschland;Chemie;DAX 40
+lei-851WYGNLUQLFZBSYGB56;Commerzbank;Deutschland;Banken;DAX 40
+lei-529900A7YD9C0LLXM621;Continental;Deutschland;Automobil;DAX 40
+lei-529900PW78JIYOUBSR24;Daimler Truck;Deutschland;Nutzfahrzeuge;DAX 40
+lei-7LTWFZYICNSX8D621K86;Deutsche Bank;Deutschland;Banken;DAX 40
+lei-529900G3SW56SHYNPR95;Deutsche Börse;Deutschland;Börsen;DAX 40
+lei-549300CP8NY40UP89Q40;Fresenius Medical Care;Deutschland;Medizintechnik;DAX 40
+lei-549300PHUU0ZZWO8EO07;GEA Group;Deutschland;Maschinenbau;DAX 40
+lei-529900KIN5BE45V5KB18;Hannover Rück;Deutschland;Versicherungen;DAX 40
+lei-549300VZCL1HTH4O4Y49;Henkel;Deutschland;Konsumgüter;DAX 40
+lei-529900Y25S8NZIYTT924;Hochtief;Deutschland;Bau;DAX 40
+lei-529900R27DL06UVNT076;Mercedes-Benz Group;Deutschland;Automobil;DAX 40
+lei-529900OAREIS0MOPTW25;Merck;Deutschland;Pharma;DAX 40
+lei-529900807L67JY81RD65;MTU Aero Engines;Deutschland;Luftfahrt;DAX 40
+lei-529900MUF4C20K50JS49;Münchener Rück;Deutschland;Versicherungen;DAX 40
+lei-54930036WK3GMCN17Z57;Qiagen;Niederlande;Biotechnologie;DAX 40
+lei-5299001OU9CSE29O6S05;Rheinmetall;Deutschland;Rüstung;DAX 40
+lei-529900GB7KCA94ACC940;RWE;Deutschland;Energie;DAX 40
+lei-529900D6BF99LW9R2E68;SAP;Deutschland;Software;DAX 40
+lei-W38RGI023J3WT1HWRP32;Siemens;Deutschland;Elektrotechnik;DAX 40
+lei-5299005CHJZ14D4FDJ62;Siemens Energy;Deutschland;Energietechnik;DAX 40
+lei-529900QBVWXMWANH7H45;Siemens Healthineers;Deutschland;Medizintechnik;DAX 40
+lei-529900D82I6R9601CF26;Symrise;Deutschland;Chemie;DAX 40
+lei-529900NNUPAGGOMPXZ31;Volkswagen;Deutschland;Automobil;DAX 40
+lei-5299005A2ZEP6AP7KM81;Vonovia;Deutschland;Immobilien;DAX 40
+lei-529900YRFFGH5AXU4S86;Zalando;Deutschland;Onlinehandel;DAX 40
+sec-0000320193;Apple;USA;Elektronik;
+sec-0000789019;Microsoft;USA;Software;
+sec-0001652044;Alphabet;USA;Internet;
+sec-0001018724;Amazon;USA;Onlinehandel;
+sec-0001326801;Meta Platforms;USA;Internet;
+sec-0001318605;Tesla;USA;Automobil;
+sec-0001730168;Broadcom;USA;Halbleiter;
+sec-0001067983;Berkshire Hathaway;USA;Beteiligungen;
+sec-0000019617;JPMorgan Chase;USA;Banken;
+sec-0001403161;Visa;USA;Zahlungsverkehr;
+sec-0001141391;Mastercard;USA;Zahlungsverkehr;
+sec-0000070858;Bank of America;USA;Banken;
+sec-0000886982;Goldman Sachs;USA;Banken;
+sec-0000895421;Morgan Stanley;USA;Banken;
+sec-0000072971;Wells Fargo;USA;Banken;
+sec-0000004962;American Express;USA;Zahlungsverkehr;
+sec-0000200406;Johnson & Johnson;USA;Gesundheit;
+sec-0000059478;Eli Lilly;USA;Pharma;
+sec-0000078003;Pfizer;USA;Pharma;
+sec-0001551152;AbbVie;USA;Pharma;
+sec-0000310158;Merck & Co.;USA;Pharma;
+sec-0000731766;UnitedHealth Group;USA;Gesundheit;
+sec-0000875320;Vertex Pharmaceuticals;USA;Pharma;
+sec-0000318154;Amgen;USA;Biotechnologie;
+sec-0000097476;Texas Instruments;USA;Halbleiter;
+sec-0000804328;Qualcomm;USA;Halbleiter;
+sec-0000723125;Micron Technology;USA;Halbleiter;
+sec-0000858877;Cisco Systems;USA;Netzwerktechnik;
+sec-0001108524;Salesforce;USA;Software;
+sec-0000796343;Adobe;USA;Software;
+sec-0001341439;Oracle;USA;Software;
+sec-0001321655;Palantir;USA;Software;
+sec-0001065280;Netflix;USA;Medien;
+sec-0001744489;Walt Disney;USA;Medien;
+sec-0000104169;Walmart;USA;Einzelhandel;
+sec-0000909832;Costco;USA;Einzelhandel;
+sec-0000354950;Home Depot;USA;Einzelhandel;
+sec-0000077476;PepsiCo;USA;Getränke;
+sec-0000080424;Procter & Gamble;USA;Konsumgüter;
+sec-0000063908;McDonald’s;USA;Gastronomie;
+sec-0000829224;Starbucks;USA;Gastronomie;
+sec-0000034088;Exxon Mobil;USA;Energie;
+sec-0000093410;Chevron;USA;Energie;
+sec-0000753308;NextEra Energy;USA;Energie;
+sec-0000018230;Caterpillar;USA;Maschinenbau;
+sec-0000315189;Deere & Company;USA;Maschinenbau;
+sec-0000012927;Boeing;USA;Luftfahrt;
+sec-0000936468;Lockheed Martin;USA;Luftfahrt;
+sec-0000101829;RTX;USA;Luftfahrt;
+sec-0000040545;GE Aerospace;USA;Luftfahrt;
+sec-0000051143;IBM;USA;IT;
+sec-0000732712;Verizon;USA;Telekommunikation;
+sec-0000732717;AT&T;USA;Telekommunikation;
