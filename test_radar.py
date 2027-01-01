@@ -78,3 +78,18 @@ class Expansion(unittest.TestCase):
         self.assertFalse(run())
         sample['data']['id']='wrong'
         with self.assertRaises(ValueError):run()
+
+class InvestorRelations(unittest.TestCase):
+    def test_all_issuers(self):
+        import issuer
+        self.assertEqual(len(issuer.CHANNELS),73)
+        self.assertEqual({k:v['company'] for k,v in issuer.CHANNELS.items()},
+                         {r['id']:r['company'] for r in radar.SOURCES if r['id'].startswith('lei-')})
+        self.assertEqual(sum(r['id'] in issuer.CHANNELS and r['index']=='DAX 40' for r in radar.SOURCES),31)
+
+    def test_documents(self):
+        import issuer
+        raw=b'<a href="/reports/Q3-2026.pdf">Financial results</a><a href="https://other.invalid/news/2026-01-02/article">Other</a>'
+        d=issuer.parse('https://example.org/',raw,'reports',dt.date(2027,1,1))
+        self.assertEqual(d['https://example.org/reports/Q3-2026.pdf'][:2],(None,2026))
+        self.assertFalse(issuer.parse('https://example.org/',raw,'news',dt.date(2027,1,1)))

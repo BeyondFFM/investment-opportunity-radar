@@ -293,7 +293,8 @@ def main():
     html=page.read_text()
     report,_=json.JSONDecoder().raw_decode(html.split('const monitor=',1)[1])
     previous={s['id']:s for s in report.get('sources',[])}
-    html,new=update(html,collect(previous))
+    import issuer, sys
+    html,new=update(html,issuer.enrich(collect(previous),sys.modules[__name__]))
     if new:
         archive=Path('Berichte')/NOW.strftime('%Y-%m-%d-%H%M%S')
         archive.parent.mkdir(exist_ok=True)

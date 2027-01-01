@@ -232,11 +232,11 @@ select{min-width:0;text-overflow:ellipsis}
  <summary><b>Quellenmonitor</b><span id="pulse">Prüfung ausstehend</span><span class="arrow">⌄</span></summary>
  <div class="healthPanel">
   <div id="metrics"></div>
-  <div id="spread"></div><small>DAX 40 ist eine Teilmenge. GLEIF zeigt den letzten Registerstand und prüft abgeschlossene Rechtsereignisse. Übrige Quellen liefern Unternehmensnachrichten.</small>
+  <div id="spread"></div><small>Die Kennzahlen beziehen sich auf die Hauptquellen. Für GLEIF-Unternehmen werden zusätzlich Berichte und Nachrichten geprüft. Jahreszahlen sind Hinweise im Link, kein Veröffentlichungsdatum. Direktlink bedeutet, dass kein datierter Beitrag erkannt wurde.</small>
   <div id="controls">
    <input type="search" id="lookup" aria-label="Überwachte Unternehmen suchen" placeholder="Unternehmen oder Land suchen">
    <select id="area" aria-label="Überwachte Region"><option value="">Alle Regionen</option><option>Deutschland</option><option>Übriges Europa</option><option>USA</option><option>DAX 40</option></select>
-   <select id="state" aria-label="Quellenstatus"><option value="">Alle Quellen</option><option value="press">Unternehmensnachrichten</option><option value="register">GLEIF · Register</option><option value="errors">Ausfälle</option><option value="older">Älter als 90 Tage</option><option value="signals">Neue Signale</option></select>
+   <select id="state" aria-label="Quellenstatus"><option value="">Alle Quellen</option><option value="extras">Zusatzquellen</option><option value="complete">Beide mit Fund</option><option value="limited">Teilweise oder ohne Fund</option><option value="press">Unternehmensnachrichten</option><option value="register">GLEIF · Register</option><option value="errors">Ausfälle</option><option value="older">Älter als 90 Tage</option><option value="signals">Neue Signale</option></select>
   </div>
   <p id="matches" aria-live="polite"></p>
   <div class="scroll"><table><thead><tr><th>Unternehmen ↗</th><th>Status</th><th>Letzter Erfolg</th><th>Letzter Eintrag</th><th>Geprüft</th><th>Neu</th></tr></thead><tbody id="registry"></tbody></table></div>
@@ -575,7 +575,7 @@ function showMonitor(){
  const errors=all.filter(r=>!r.ok).length,older=all.filter(r=>r.ok&&r.stale).length
  const stamp=v=>v?formatDate(v.slice(0,10))+' · '+v.slice(11,16):'–'
  const area=r=>['Deutschland','USA'].includes(r.country)?r.country:'Übriges Europa'
- $('pulse').textContent=(all.length-errors)+'/'+all.length+' erreichbar · '+errors+' Ausfälle · '+total('new')+' neu · '+stamp(monitor.at)
+ $('pulse').textContent=(all.length-errors)+'/'+all.length+' Hauptquellen erreichbar · '+errors+' Ausfälle · '+total('new')+' neu · '+stamp(monitor.at)
  $('pulse').classList.toggle('warn',errors>0)
  for(const [name,n] of [['Unternehmen',all.length],['Erreichbar',all.length-errors],['Ausfälle',errors],['Über 90 Tage',older],['Geprüft',total('checked')],['Dubletten',total('duplicates')],['Neue Signale',total('new')]]){
   const tile=add($('metrics'),'div');add(tile,'b','',n);add(tile,'span','',name)
@@ -584,16 +584,31 @@ function showMonitor(){
   const rows=all.filter(r=>area(r)===v||r.index===v)
   add($('spread'),'span','',v+' · '+rows.filter(r=>r.ok).length+'/'+rows.length)
  }
+ const extra=all.filter(r=>r.reports)
+ if(extra.length){
+  for(const [k,label] of [['reports','Berichte'],['news','Nachrichten']]){
+   add($('spread'),'span','',label+' mit Fund · '+extra.filter(r=>r[k]?.document).length+'/'+extra.length)
+  }
+ }
  function listSources(){
   const q=$('lookup').value.trim().toLowerCase(),a=$('area').value,s=$('state').value
-  const shown=all.filter(r=>(!a||area(r)===a||r.index===a)&&(!s||(s==='press'?!r.id.startsWith('lei-'):s==='register'?r.id.startsWith('lei-'):s==='errors'?!r.ok:s==='older'?r.ok&&r.stale:r.new>0))&&[r.company,r.country,r.publisher,r.industry].join(' ').toLowerCase().includes(q))
+  const shown=all.filter(r=>(!a||area(r)===a||r.index===a)&&(!s||(s==='extras'?r.reports:s==='complete'?r.reports?.document&&r.news?.document:s==='limited'?r.reports&&(!r.reports.document||!r.news?.document):s==='press'?(!r.id.startsWith('lei-')||r.news?.document):s==='register'?r.id.startsWith('lei-'):s==='errors'?!r.ok:s==='older'?r.ok&&r.stale:r.new>0))&&[r.company,r.country,r.publisher,r.industry].join(' ').toLowerCase().includes(q))
   shown.sort((a,b)=>a.ok-b.ok||a.company.localeCompare(b.company,'de'))
-  $('matches').textContent=shown.length+' von '+all.length+' Quellen · Klick auf den Namen öffnet die Quelle'
+  $('matches').textContent=shown.length+' von '+all.length+' Unternehmen · Klick auf den Namen öffnet die Quelle'
   $('registry').replaceChildren()
   for(const r of shown){
    const tr=add($('registry'),'tr'),td=add(tr,'td')
    const a=add(td,'a','',r.company);a.href=r.url;a.target='_blank';a.rel='noopener noreferrer'
    add(td,'small','',[r.country,r.index,r.publisher!==r.company?r.publisher:''].filter(Boolean).join(' · '))
+   for(const [k,label] of [['reports','Geschäftszahlen'],['news','Nachrichten']]){
+    const x=r[k];if(!x)continue
+    const box=add(td,'small','')
+    const ref=add(box,'a','',label);ref.href=x.url;ref.target='_blank';ref.rel='noopener noreferrer'
+    if(x.document){
+     const hit=add(box,'a','',' · '+(x.date.length===4?x.date:formatDate(x.date))+' ↗')
+     hit.href=x.document;hit.target='_blank';hit.rel='noopener noreferrer'
+    }else add(box,'span','',' · '+x.state)
+   }
    add(tr,'td',!r.ok?'error':r.stale?'older':'ok',!r.ok?r.error:r.stale?'Älter als 90 Tage':'Erreichbar')
    for(const v of [stamp(r.last),r.latest?formatDate(r.latest):'–',r.ok?r.checked:'–',r.ok?r.new:'–'])add(tr,'td','',v)
   }
