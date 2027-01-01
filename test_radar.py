@@ -17,8 +17,9 @@ class Test(unittest.TestCase):
             self.assertIn('0,41',r[0]['summary'])
             self.assertFalse(list(radar.rss(host,radar.FEEDS[host],xml.replace(host,'example.com'))))
 
-    def test_sec(self):
-        data={'cik':2488,'filings':{'recent':{'form':['8-K'],'filingDate':[str(radar.TODAY)],'accessionNumber':['0000002488-26-000001'],'items':['1.01,2.06']}}}
-        records=list(radar.sec(2488,radar.ISSUERS[2488],data))
-        self.assertEqual(len(records),1)
-        self.assertEqual(records[0]['signal_type'],'Wertminderung')
+
+    def test_no_calendar(self):
+        host='www.intc.com'
+        xml='<rss><channel><item><title>Intel Announces Date for Third Quarter Results</title><link>https://www.intc.com/sample</link><pubDate>Thu, 19 Nov 26 17:30:00 -0500</pubDate></item></channel></rss>'
+        with patch.object(radar,'TODAY',dt.date(2026,11,20)):
+            self.assertFalse(list(radar.rss(host,radar.FEEDS[host],xml)))

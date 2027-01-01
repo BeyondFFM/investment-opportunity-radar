@@ -2,7 +2,6 @@
 import datetime as dt
 import json
 import re
-import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
@@ -14,26 +13,16 @@ ZONE = ZoneInfo('Europe/Berlin')
 NOW = dt.datetime.now(ZONE)
 TODAY = NOW.date()
 FEEDS = {
+    'ir.rdw.com': ('Redwire','Raumfahrt'),
+    'ir.mara.com': ('MARA','Energie und Rechenzentren'),
+    'ir.amprius.com': ('Amprius','Batterietechnik'),
+    'investors.delltechnologies.com': ('Dell Technologies','Computertechnik'),
     'ir.amd.com': ('AMD', 'Halbleiter'),
     'www.intc.com': ('Intel', 'Halbleiter'),
     'investor.marvell.com': ('Marvell', 'Halbleiter'),
     'investors.nike.com': ('Nike', 'Sportartikel'),
     'nvidianews.nvidia.com': ('NVIDIA', 'Halbleiter')
 }
-# US-Geschäftsberichte und Pflichtmeldungen
-ISSUERS = {
-    320193: ('Apple','Technologie'), 789019: ('Microsoft','Software'),
-    1045810: ('NVIDIA','Halbleiter'), 2488: ('AMD','Halbleiter'),
-    50863: ('Intel','Halbleiter'), 1730168: ('Broadcom','Halbleiter'),
-    1018724: ('Amazon','Handel'), 909832: ('Costco Wholesale','Einzelhandel'),
-    320187: ('Nike','Sportartikel'), 1318605: ('Tesla','Automobil'),
-    1652044: ('Alphabet','Technologie'), 1326801: ('Meta Platforms','Technologie'),
-    200406: ('Johnson & Johnson','Gesundheit'), 59478: ('Eli Lilly','Pharma'),
-    78003: ('Pfizer','Pharma'), 19617: ('JPMorgan Chase','Banken'),
-    12927: ('Boeing','Luftfahrt'), 104169: ('Walmart','Einzelhandel'),
-    34088: ('Exxon Mobil','Energie'), 93410: ('Chevron','Energie')
-}
-
 def get(url):
     req = urllib.request.Request(url, headers={'User-Agent':'BeyondFFM InvestmentRadar contact https://github.com/BeyondFFM/investment-opportunity-radar/issues'})
     with urllib.request.urlopen(req,timeout=10) as response:
@@ -53,33 +42,6 @@ def signal(company,industry,date,url,kind,summary,fact,note,analysis,risk,gap,so
         references={k:['Q1'] for k in ('fact','summary','conclusion','counterarguments','evidence_strength')},
         counterarguments=[risk],data_gaps=[gap],notes='Automatische Auswertung strukturierter Meldungen. Keine redaktionelle Einzelprüfung.')
 
-EVENTS = {
- '2.06': ('Wertminderung','eine wesentliche Wertminderung','Eine außerplanmäßige Abschreibung kann das Ergebnis mindern.','Der Buchverlust muss keinen gleich hohen Mittelabfluss auslösen.','Welche Vermögenswerte und Beträge sind betroffen?',True),
- '4.02': ('Rechnungslegung','die eingeschränkte Verlässlichkeit früherer Finanzangaben oder Prüfberichte','Historische Kennzahlen sollten vor einem Vergleich erneut geprüft werden.','Eine Korrektur muss das operative Geschäft nicht beeinträchtigen.','Welche Perioden und Ergebnisgrößen ändern sich?',True),
- '1.05': ('IT-Vorfall','einen wesentlichen Cybersicherheitsvorfall','Betriebsunterbrechungen können Zusatzkosten auslösen.','Versicherungsschutz kann die Nettobelastung begrenzen.','Wie hoch ist der bestätigte Schaden?',True),
- '2.01': ('Transaktionsabschluss','den Abschluss eines Erwerbs oder einer Veräußerung von Vermögenswerten','Der Konsolidierungskreis kann sich ändern. Vorjahreszahlen sind auf Vergleichbarkeit zu prüfen.','Ein Abschluss allein belegt keinen Wertzuwachs.','Wie verändern sich Kaufpreis, Finanzierung und Ergebnisbeitrag?',False),
- '2.03': ('Finanzierung','eine neue Finanzverpflichtung oder außerbilanzielle Verpflichtung','Neue Verpflichtungen können den künftigen Finanzierungsspielraum einschränken.','Eine Refinanzierung kann bestehende Schulden ersetzen.','Wie verändern sich Nettoverbindlichkeiten und Laufzeiten?',False),
- '2.05': ('Restrukturierung','Kosten im Zusammenhang mit der Aufgabe oder Veräußerung von Aktivitäten','Einmalige Kosten und mögliche laufende Einsparungen sind zeitlich zu trennen.','Ob sich die Maßnahmen amortisieren, ist offen.','Wann übersteigen Einsparungen die Aufwendungen?',False),
- '1.01': ('Vertragsmeldung','eine wesentliche verbindliche Vereinbarung','Die Vereinbarung kann künftige Zahlungsströme verändern. Ohne Konditionen bleibt die Richtung offen.','Auch Kreditverträge und Änderungen bestehender Vereinbarungen fallen in diese Kategorie.','Welche Mindestzahlungen und Laufzeiten gelten?',False)
-}
-def sec(cik, issuer, data):
-    if int(data['cik'])!=cik: raise ValueError('CIK')
-    r=data['filings']['recent']
-    for i,form in enumerate(r['form']):
-        day=dt.date.fromisoformat(r['filingDate'][i])
-        if form!='8-K' or not recent(day): continue
-        acc=r['accessionNumber'][i]
-        if not re.fullmatch(r'\d{10}-\d{2}-\d{6}',acc): continue
-        url=f'https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace("-","")}/{acc}-index.htm'
-        items={v.strip() for v in r['items'][i].split(',')}
-        for code,(kind,event,analysis,risk,gap,neg) in EVENTS.items():
-            if code not in items: continue
-            yield signal(*issuer,day,url,kind,f'{kind} · SEC {code}',
-                f'{issuer[0]} meldet {event} im Formular 8-K.',
-                f'8-K vom {day:%d.%m.%Y}, Meldepunkt {code}, Kennung {acc}.',
-                analysis,risk,gap,'SEC EDGAR · 8-K',neg)
-            break
-
 def rss(host,issuer,raw):
     items=ET.fromstring(raw).findall('.//item')
     if not items: raise ValueError('Leerer Feed')
@@ -90,7 +52,28 @@ def rss(host,issuer,raw):
         if urlsplit(link).netloc!=host or not link.startswith('https://'): continue
         title=' '.join(item.findtext('title','').split())
         if not title.lower().startswith(issuer[0].lower()): continue
-        if re.search(r'\b(?:completes|closes) (?:the |its )?acquisition of ',title,re.I):
+        if re.search(r'^Redwire Selected to Provide Onboard Computer for ESA',title,re.I):
+            yield signal(*issuer,day,link,'Lieferantenauswahl','Bordrechner für ESA-Mission',
+               'Redwire wurde für die Lieferung eines Bordrechners für eine ESA-Mission ausgewählt.',
+               'Redwire nennt die Auswahl als Zulieferer für eine Wartungsmission im Orbit.',
+               'Der Einsatz kann als Referenz für weitere Raumfahrtprojekte dienen.',
+               'Die Auswahl allein belegt weder einen Folgeauftrag noch die erwartete Marge.',
+               'Wie groß sind Auftragswert und Lieferumfang?','Unternehmensmeldung')
+        elif re.search(r'\b(?:awarded|wins|secures) (?:a )?\$[\d,.]+ (million|billion) contract\b',title,re.I):
+            amount=re.search(r'\$([\d,.]+) (million|billion)',title,re.I)
+            value=amount[1].replace(',','').replace('.',',')+(' Mio.' if amount[2].lower()=='million' else ' Mrd.')+' USD'
+            yield signal(*issuer,day,link,'Auftrag','Auftrag über '+value,
+               issuer[0]+' meldet einen Auftrag über '+value+'.','Genannter Vertragswert: '+value,
+               'Ein Auftrag erhöht die Sichtbarkeit künftiger Erlöse. Die Umsatzverteilung hängt vom Lieferplan ab.',
+               'Der Vertragswert gibt keinen Aufschluss über die realisierte Marge.',
+               'Welche Teile sind verbindlich und wann beginnt die Lieferung?','Unternehmensmeldung')
+        elif re.search(r'\b(?:reports|announces|delivers)\b.*\b(?:quarter|annual|full year)\b.*\bresults\b',title,re.I) and not re.search(r'conference|date|webcast|will|preliminary|to (?:announce|report)|schedule',title,re.I):
+            yield signal(*issuer,day,link,'Quartalszahlen','Neue Geschäftszahlen',
+                issuer[0]+' hat Geschäftszahlen veröffentlicht.','Veröffentlichung der Geschäftskennzahlen laut Investor-Relations-Mitteilung.',
+                'Zur Bewertung sollten Ergebnis und operativer Mittelzufluss gemeinsam mit dem Vorjahreszeitraum verglichen werden.',
+                'Eine Ergebnismeldung allein ist kein positives oder negatives Wachstumssignal.',
+                'Wie stark verändern Einmaleffekte das ausgewiesene Ergebnis?','Unternehmensmeldung')
+        elif re.search(r'\b(?:completes|closes) (?:the |its )?acquisition of ',title,re.I):
             yield signal(*issuer,day,link,'Übernahme','Übernahme abgeschlossen',
                issuer[0]+' meldet den Vollzug einer Übernahme.','Die Meldung bestätigt den Abschluss der Transaktion.',
                'Nach dem Vollzug werden Integrationskosten und Ergebnisbeiträge entscheidend.',
@@ -115,19 +98,10 @@ def collect():
             ok+=1
         except Exception as exc:
             print('::warning::',host,str(exc)[:80])
-    sec_ok=0
-    for cik,issuer in ISSUERS.items():
-        time.sleep(0.6)
-        try:
-            data=json.loads(get(f'https://data.sec.gov/submissions/CIK{cik:010d}.json'))
-            results.extend(list(sec(cik,issuer,data)))
-            sec_ok+=1
-        except Exception as exc:
-            print('::warning::',cik,str(exc)[:80])
-            if getattr(exc,'code',0) in (403,429): break
-    print('Feeds:',ok,'SEC:',sec_ok)
-    if not ok and not sec_ok: raise RuntimeError('Keine Quelle erreichbar')
-    return results
+    print('Unternehmensfeeds:',ok,'von',len(FEEDS))
+    if not ok: raise RuntimeError('Keine Quelle erreichbar')
+    return results,ok
+
 
 def main():
     page=Path('index.html')
@@ -137,7 +111,8 @@ def main():
     urls={q['url'] for r in rows for q in r['sources']}
     keys={(r['company'],r['date'],r['signal_type']) for r in rows}
     new=[]
-    for r in collect():
+    candidates,ok=collect()
+    for r in candidates:
         key=(r['company'],r['date'],r['signal_type'])
         url=r['sources'][0]['url']
         if url in urls or key in keys: continue
@@ -145,10 +120,15 @@ def main():
         keys.add(key)
         new.append(r)
     print('Neue Signale:',len(new))
-    if not new: return
+    stamp=f'Quellencheck {NOW:%d.%m.%Y %H:%M} · {ok}/{len(FEEDS)} Feeds'
+    html=re.sub(r'<span class="edition">[^<]*</span>',lambda _: '<span class="edition">'+stamp+'</span>',html)
+    html=html.replace('Unternehmensmeldungen aus Dezember 2026','Automatisch erfasste Meldungen sind gekennzeichnet')
+    if not new:
+        page.write_text(html)
+        return
+    start=html.index('const rows=')+len('const rows=')
     encoded=json.dumps(new+rows,ensure_ascii=False).replace('<',r'\u003c')
     html=html[:start]+encoded+html[start+size:]
-    html=re.sub(r'<span class="edition">[^<]*</span>',f'<span class="edition">Stand {TODAY:%d.%m.%Y}</span>',html)
     html=html.replace('Unternehmensmeldungen aus Dezember 2026','Unternehmensmeldungen · Automatische Ergänzungen gekennzeichnet')
     archive=Path('Berichte')/NOW.strftime('%Y-%m-%d-%H%M%S')
     archive.parent.mkdir(exist_ok=True)
