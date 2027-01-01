@@ -1,0 +1,116 @@
+id;company;country;industry
+de-9077;Deutsche Telekom;Deutschland;Telekommunikation
+de-21767;ProSiebenSat.1;Deutschland;Medien
+de-157662;1&1;Deutschland;Telekommunikation
+de-9276;Fresenius;Deutschland;Gesundheit
+de-31522;Fraport;Deutschland;Flughäfen
+de-30097;DHL Group;Deutschland;Logistik
+de-65489;freenet;Deutschland;Telekommunikation
+de-8057;Beiersdorf;Deutschland;Konsumgüter
+de-108695;E.ON;Deutschland;Energie
+de-8044;Heidelberg Materials;Deutschland;Baustoffe
+de-17888;Infineon;Deutschland;Halbleiter
+de-117011;HelloFresh;Deutschland;Lebensmittel
+de-160685;IONOS;Deutschland;Cloud
+de-31321;Scout24;Deutschland;Immobilienportale
+de-14214;Deutsche Pfandbriefbank;Deutschland;Banken
+de-9439;Vossloh;Deutschland;Bahntechnik
+de-18152;Fielmann;Deutschland;Augenoptik
+ch-100001009;BKW;Schweiz;Energie
+ch-100004287;Valiant;Schweiz;Banken
+ch-100054020;Adecco;Schweiz;Personaldienstleistungen
+de-6984;Stellantis;Niederlande;Automobil
+de-71182;Sanofi;Frankreich;Pharma
+de-59133;ING;Niederlande;Banken
+de-24435;Unilever;Großbritannien;Konsumgüter
+de-118446;Philips;Niederlande;Medizintechnik
+de-42535;BP;Großbritannien;Energie
+de-53326;Shell;Großbritannien;Energie
+de-80251;Schneider Electric;Frankreich;Elektrotechnik
+de-19187;Heineken;Niederlande;Getränke
+de-43172;Vodafone;Großbritannien;Telekommunikation
+de-56051;Telefónica;Spanien;Telekommunikation
+ci-volvo-car-ab--publ-;Volvo Cars;Schweden;Automobil
+ci-assa-abloy;ASSA ABLOY;Schweden;Sicherheitstechnik
+ci-ab-volvo;Volvo Group;Schweden;Nutzfahrzeuge
+ci-skanska;Skanska;Schweden;Bau
+ci-ncc;NCC;Schweden;Bau
+ci-peab;Peab;Schweden;Bau
+ci-sandvik;Sandvik;Schweden;Maschinenbau
+ci-atlas-copco;Atlas Copco;Schweden;Maschinenbau
+ci-hexagon;Hexagon;Schweden;Messtechnik
+ci-ericsson;Ericsson;Schweden;Telekommunikation
+ci-telia-company;Telia;Schweden;Telekommunikation
+ci-saab;Saab;Schweden;Luftfahrt
+ci-electrolux-group;Electrolux;Schweden;Haushaltsgeräte
+ci-husqvarna-group;Husqvarna;Schweden;Maschinenbau
+ci-alfa-laval;Alfa Laval;Schweden;Maschinenbau
+ci-ssab;SSAB;Schweden;Stahl
+ci-boliden;Boliden;Schweden;Bergbau
+ci-holmen;Holmen;Schweden;Forstwirtschaft
+ci-stora-enso-oyj;Stora Enso;Finnland;Forstwirtschaft
+ci-fortum;Fortum;Finnland;Energie
+ci-neste;Neste;Finnland;Energie
+ci-valmet-oyj;Valmet;Finnland;Maschinenbau
+ci-metso-corporation;Metso;Finnland;Maschinenbau
+ci-outokumpu-oyj;Outokumpu;Finnland;Stahl
+ci-nokian-tyres;Nokian Tyres;Finnland;Reifen
+ci-finnair;Finnair;Finnland;Luftfahrt
+ci-elisa-oyj;Elisa;Finnland;Telekommunikation
+ci-nordea;Nordea;Finnland;Banken
+ci-handelsbanken;Handelsbanken;Schweden;Banken
+ci-swedbank;Swedbank;Schweden;Banken
+ci-seb;SEB;Schweden;Banken
+ci-eqt;EQT;Schweden;Beteiligungen
+ci-fastighets-ab-balder;Balder;Schweden;Immobilien
+ci-fabege;Fabege;Schweden;Immobilien
+ci-catena;Catena;Schweden;Immobilien
+ci-corem-property-group;Corem;Schweden;Immobilien
+ci-sweco;Sweco;Schweden;Ingenieurwesen
+ci-afry;AFRY;Schweden;Ingenieurwesen
+ci-addtech;Addtech;Schweden;Industrie
+ci-securitas;Securitas;Schweden;Sicherheitsdienste
+ci-loomis-ab;Loomis;Schweden;Sicherheitsdienste
+ci-axfood;Axfood;Schweden;Einzelhandel
+ci-essity;Essity;Schweden;Hygiene
+ci-sca;SCA;Schweden;Forstwirtschaft
+ci-biogaia;BioGaia;Schweden;Biotechnologie
+ci-getinge;Getinge;Schweden;Medizintechnik
+ci-sectra;Sectra;Schweden;Medizintechnik
+ci-arjo;Arjo;Schweden;Medizintechnik
+ci-astrazeneca;AstraZeneca;Großbritannien;Pharma
+ci-dnb-bank-asa;DNB;Norwegen;Banken
+ci-yara-international-asa;Yara;Norwegen;Düngemittel
+ci-nel-asa;Nel;Norwegen;Wasserstoff
+ci-tomra-systems-asa;Tomra;Norwegen;Recycling
+ci-kid-asa;Kid;Norwegen;Einzelhandel
+ci-storebrand-asa;Storebrand;Norwegen;Versicherungen
+ci-vestas-wind-systems-a-s;Vestas Wind Systems;Dänemark;Windenergie
+ci-kemira-oyj;Kemira;Finnland;Chemie
+ci-tokmanni-group-oyj;Tokmanni;Finnland;Einzelhandel
+investors.coca-colacompany.com;Coca-Cola;USA;Getränke
+ir.jobyaviation.com;Joby Aviation;USA;Luftfahrt
+ir.spire.com;Spire Global;USA;Raumfahrt
+ir.aurora.tech;Aurora Innovation;USA;Fahrzeugtechnik
+ir.workhorse.com;Workhorse;USA;Nutzfahrzeuge
+ir.blinkcharging.com;Blink Charging;USA;Ladetechnik
+ir.bigbear.ai;BigBear.ai;USA;Software
+ir.ibioinc.com;iBio;USA;Biotechnologie
+ir.tonixpharma.com;Tonix Pharmaceuticals;USA;Pharma
+investor.amctheatres.com;AMC Entertainment;USA;Kino
+ir.cinemark.com;Cinemark;USA;Kino
+ir.rdw.com;Redwire;USA;Raumfahrt
+ir.mara.com;MARA;USA;Energie und Rechenzentren
+ir.amprius.com;Amprius;USA;Batterietechnik
+investors.delltechnologies.com;Dell Technologies;USA;Computertechnik
+ir.amd.com;AMD;USA;Halbleiter
+www.intc.com;Intel;USA;Halbleiter
+investor.marvell.com;Marvell;USA;Halbleiter
+investors.nike.com;Nike;USA;Sportartikel
+nvidianews.nvidia.com;NVIDIA;USA;Halbleiter
+ci-citycon-oyj;Citycon;Finnland;Immobilien
+ci-yit-oyj;YIT;Finnland;Bau
+ci-wallenstam;Wallenstam;Schweden;Immobilien
+ci-nordnet;Nordnet;Schweden;Finanzdienstleistungen
+ci-balco-group-ab;Balco;Schweden;Bau
+ci-bravida-holding-ab;Bravida;Schweden;Gebäudetechnik
