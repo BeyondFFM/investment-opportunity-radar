@@ -229,8 +229,8 @@ class DaxCoverage(unittest.TestCase):
         with patch('quarterly.supplement'),patch.dict('os.environ',{'GITHUB_EVENT_NAME':'schedule'}),patch('dax.time.sleep'),patch('archive.discover',return_value=('2026-09-30','https://example.org/report')) as search,patch('builtins.print'),patch.object(radar,'get',return_value=b''):
             for _ in range(3):
                 for n,f in dax.refresh(previous,radar).items():previous[n]['quarter']=f
-            self.assertEqual(search.call_count,40)
-            self.assertEqual({call.args[0] for call in search.call_args_list},set(previous))
+            self.assertEqual(search.call_count,34)
+            self.assertEqual({call.args[0] for call in search.call_args_list},set(previous)-dax.DIRECT-dax.quarterly.PRIMARY)
 
     def test_stacked_periods(self):
         import tables
@@ -247,7 +247,7 @@ class DaxCoverage(unittest.TestCase):
 class AdditionalQuarterSources(unittest.TestCase):
     def test_population(self):
         import archive,quarterly,dax
-        self.assertEqual(set(quarterly.SOURCES)|set(dax.HOSTS)|{'E.ON','Fresenius','Deutsche Telekom','RWE','Allianz','Merck','Bayer','Commerzbank'},set(archive.ISIN))
+        self.assertEqual(set(quarterly.SOURCES)|set(dax.HOSTS)|{'Hochtief','E.ON','Fresenius','Deutsche Telekom','RWE','Allianz','Merck','Bayer','Commerzbank'},set(archive.ISIN))
 
     def test_year_change_and_domain(self):
         import quarterly

@@ -5,6 +5,7 @@ from urllib.parse import urljoin,urlsplit,unquote,quote
 import archive,tables
 
 SOURCES=json.loads(Path(__file__).with_name('quarter_sources.json').read_text())
+PRIMARY={'Infineon','Scout24','Hannover Rück'}
 DYNAMIC={'Beiersdorf','Qiagen','Infineon'}
 NEWS={'Qiagen','Adidas','Airbus','SAP'}
 PATTERNS={
@@ -133,14 +134,15 @@ def extract(name,layout,today,expected=None):
 
 def supplement(name,f,radar,layout_pdf):
     today=radar.TODAY.isoformat()
-    if name not in SOURCES or (f.get('sourceDay')==today and f.get('directory')==SOURCES[name]):return
+    if name not in SOURCES:return
+    if f.get('sourceDay')==today and f.get('directory')==SOURCES[name] and not f.get('offline'):return
     f['sourceDay']=today
     f['directory']=SOURCES[name]
     try:
         urls=candidates(name,links(name,radar),radar.TODAY)
         if not urls:raise ValueError('Kein Dokument')
         for url in urls[:3]:
-            if url==f.get('url'):
+            if url==f.get('url') and name not in PRIMARY:
                 if url==urls[0]:f.pop('sourceError',None)
                 return
             time.sleep(1)
@@ -151,6 +153,7 @@ def supplement(name,f,radar,layout_pdf):
             except ValueError:
                 f['sourceError']=True
                 continue
+            if name in PRIMARY and end<f.get('period',''):raise ValueError('Älterer Bericht')
             if end>=f.get('period',''):
                 f.update(period=end,url=url,label=label,value=value,span=span,checked=today)
                 if end>=f.get('latest',''):

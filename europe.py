@@ -116,7 +116,7 @@ def refresh(previous,radar):
     facts={}
     for name,site in {**SITES,**periodic.SITES}.items():
         old=previous.get(name,{})
-        if name in IR:continue
+        if name in IR or name=='Valiant':continue  # Dated issuer feed in releases.py
         if old.get('directoryDay')==radar.TODAY.isoformat() and old.get('directory')==site:continue
         f=facts[name]=dict(directory=site,directoryDay=radar.TODAY.isoformat())
         try:

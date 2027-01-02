@@ -55,16 +55,28 @@ def apply(results,previous,radar):
     import time
     for s,_ in results:
         item=s.pop('_report',None)
+        if s['company']=='Valiant':
+            import europe
+            old=previous.get(s['id'],{}).get('quarter',{})
+            site=europe.SITES['Valiant']
+            today=radar.TODAY.isoformat()
+            if old.get('directoryDay')==today and old.get('directory')==site and not old.get('sourceError') and item and item[1]==old.get('url'):continue
+            f=s.setdefault('quarter',{})
+            f.update(directory=site,directoryDay=today,sourceError=True)
+            if not item or not s.get('ok') or not radar.valid_link(s['id'],item[1]):continue
         if not item:continue
         day,url=item
         old=previous.get(s['id'],{}).get('quarter',{})
-        if old.get('url')==url or old.get('releaseDay')==radar.TODAY.isoformat():continue
+        if s['company']!='Valiant' and (old.get('url')==url or old.get('releaseDay')==radar.TODAY.isoformat()):continue
         f=s.setdefault('quarter',{})
         f['releaseDay']=radar.TODAY.isoformat()
         try:
             time.sleep(1.3)
             text=quarterly.html_text(radar.get(url))
             end,span,label,value=parse(s['company'],text,dt.date.fromisoformat(day))
+            if s['company']=='Valiant':
+                if end<old.get('period',''):raise ValueError('Älterer Bericht')
+                f.pop('sourceError',None)
             if end>=f.get('period',''):
                 f.update(period=end,span=span,label=label,value=value,provider='Unternehmensmeldung',url=url,checked=radar.TODAY.isoformat())
                 if end>=f.get('latest',''):

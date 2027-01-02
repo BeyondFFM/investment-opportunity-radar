@@ -80,21 +80,38 @@ def metric(name,t,period):
 
 HOSTS=json.loads(Path(__file__).with_name('report_hosts.json').read_text())
 
+DIRECT={'Brenntag','Fresenius Medical Care','Mercedes-Benz Group'}
+
+def issuer_check(f,today,success):
+    f.update(attemptDay=today,archiveType='Emittentenarchiv')
+    if success:
+        f['searched']=today
+        f.pop('offline',None)
+    else:
+        f['offline']=True
+
 def direct(status,f,radar):
     name=status['company']
     url=status.get('reports',{}).get('document','')
     u=urlsplit(url)
     if name not in HOSTS or u.scheme!='https' or u.netloc!=HOSTS[name] or '.pdf' not in u.path.lower():return
-    if url in (f.get('url'),f.get('tried')):return
+    primary=name in DIRECT
+    today=radar.TODAY.isoformat()
+    if primary:
+        if status['reports'].get('state')!='Fund':return
+        if url==f.get('url') and f.get('checked')==today and f.get('archiveType') and not f.get('offline'):
+            return True
+    elif url in (f.get('url'),f.get('tried')):return
     try:
         layout=layout_pdf(radar.get(url,35000000))
         end,label,value,span=tables.extract(name,layout,radar.TODAY)
-        if end>f.get('period',''):
+        if end>f.get('period','') or (primary and end==f.get('period')):
             f.update(period=end,url=url,label=label,value=value,span=span,checked=radar.TODAY.isoformat())
             if end>=f.get('latest',''):
                 f.pop('latest',None)
                 f.pop('link',None)
         f.pop('tried',None)
+        return end==f.get('period')
     except ValueError:
         f['tried']=url
     except Exception as exc:
@@ -106,9 +123,13 @@ def refresh(previous,radar):
     facts={s['company']:dict(s.get('quarter') or s.get('fact9m') or {})
            for s in previous.values() if s.get('company') in archive.ISIN or s.get('company') in europe.IR}
     for name in quarterly.SOURCES:
-        if name in facts:quarterly.supplement(name,facts[name],radar,layout_pdf)
+        if name not in facts:continue
+        f=facts[name]
+        quarterly.supplement(name,f,radar,layout_pdf)
+        if name in quarterly.PRIMARY:
+            issuer_check(f,today,f.get('checked')==today and not f.get('sourceError') and f.get('sourceDay')==today)
     # Oldest first. Three scheduled batches cover the entire DAX daily.
-    due=sorted(archive.ISIN,key=lambda n:(facts.get(n,{}).get('attemptDay',''),not facts.get(n,{}).get('offline')))
+    due=sorted(set(archive.ISIN)-DIRECT-quarterly.PRIMARY,key=lambda n:(facts.get(n,{}).get('attemptDay',''),not facts.get(n,{}).get('offline'),n))
     last=0
     def pause():
         nonlocal last
@@ -116,7 +137,8 @@ def refresh(previous,radar):
         last=time.monotonic()
     batch=14 if os.getenv('GITHUB_EVENT_NAME')=='schedule' else 2
     if os.getenv('GITHUB_EVENT_NAME')=='workflow_dispatch':
-        due.sort(key=lambda n:(bool(facts.get(n,{}).get('period')),not (facts.get(n,{}).get('offline') or facts.get(n,{}).get('latest'))))
+        due=[n for n in due if facts.get(n,{}).get('searched')!=today or any(facts.get(n,{}).get(k) for k in ('offline','sourceError','latest'))]
+        due.sort(key=lambda n:(bool(facts.get(n,{}).get('period')),not (facts.get(n,{}).get('offline') or facts.get(n,{}).get('latest') or facts.get(n,{}).get('sourceError')),n))
     for name in due[:batch]:
         f=facts.setdefault(name,{})
         if f.get('attemptDay')==today and os.getenv('GITHUB_EVENT_NAME')!='workflow_dispatch':continue
@@ -127,7 +149,8 @@ def refresh(previous,radar):
             print('Archiv',name,end,flush=True)
             f['searched']=today
             f.pop('offline',None)
-            if end<=f.get('period','') or end<f.get('latest',''):continue
+            migrating=name=='Hochtief' and bool(f.get('directory'))
+            if end<f.get('period','') or (end==f.get('period') and not migrating) or end<f.get('latest',''):continue
             f.update(latest=end,link=url)
             if url.startswith(archive.BASE+'/'):pause()
             raw=radar.get(url,35000000)
@@ -143,6 +166,9 @@ def refresh(previous,radar):
                 except ValueError:
                     _,label,value,f['span']=tables.extract(name,layout,radar.TODAY,end)
             f.update(period=end,url=url,label=label,value=value,checked=today)
+            if migrating:
+                for key in ('sourceError','sourceDay','directory'):f.pop(key,None)
+                f['archiveType']='IR-Center'
             for key in ('cached','latest','link'):f.pop(key,None)
         except Exception as exc:
             if f.get('searched')!=today:f['offline']=True
@@ -181,7 +207,8 @@ def apply(results,previous,radar,facts):
             continue
         if name in facts:
             f=s['quarter']=facts[name]
-            direct(s,f,radar)
+            success=direct(s,f,radar)
+            if name in DIRECT:issuer_check(f,radar.TODAY.isoformat(),success)
             end=f.get('latest') or f.get('period')
             b=s.get('reports')
             if b and end and (radar.TODAY-dt.date.fromisoformat(end)).days<=185 and b.get('date','')<end:

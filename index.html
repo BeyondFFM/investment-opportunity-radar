@@ -635,7 +635,7 @@ function showMonitor(){
      link(f.directory,(f.sourceError?'Zusatzquelle ungeprüft':'Zusatzquelle geprüft')+' · '+formatDate(f.sourceDay||f.directoryDay))
     }
     if(f.offline)add(td,'small','error','Archiv ohne auswertbaren Treffer · erneuter Versuch folgt')
-    else if(f.searched)add(td,'small','','Archiv geprüft · '+formatDate(f.searched))
+    else if(f.searched)add(td,'small','',(f.archiveType||'Archiv')+' geprüft · '+formatDate(f.searched))
     else if(r.index==='DAX 40')add(td,'small','','Erste Archivprüfung ausstehend')
     else if(!f.period&&!f.latest)add(td,'small','','Noch kein eindeutiger Berichtszeitraum')
     if(f.secError)add(td,'small','error','SEC-Aktualisierung ausstehend')
