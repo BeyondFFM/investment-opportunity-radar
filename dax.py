@@ -1,5 +1,5 @@
 """Complementary DAX disclosures and financial tables. Never archive PDF or RSS text."""
-import archive
+import archive, io, zipfile
 import datetime as dt
 import re, subprocess, time
 from email.utils import parsedate_to_datetime
@@ -7,18 +7,8 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 from xml.etree import ElementTree as ET
 
-IR='https://ircenter.handelsblatt.com/media/document/'
 EQS='https://www.investegate.co.uk/company/'
 SITES={'Bayer':EQS+'0P6S','RWE':EQS+'0HA0','Allianz':'https://www.experten.de/feed/'}
-PDF={
- 'Allianz':IR+'d9acfa60-b5c7-4e3a-8fbb-d74a761885fe/assets/DE0008404005-Q3-2026-EQ-D-00.pdf?disposition=inline',
- 'Bayer':IR+'e775bcbb-1c5f-443d-96a1-9aaad90c7076/assets/DE000BAY0017-Q3-2026-EQ-D-00.pdf?disposition=inline',
- 'Merck':IR+'288e3c53-fa56-4c95-bfbc-fb0becd8a835/assets/DE0006599905-Q3-2026-EQ-D-00.pdf?disposition=inline',
- 'Commerzbank':IR+'88eaf012-1177-4050-9d31-e4c17635f44f/assets/Commerzbank_Zwischenmitteilung_9M_2026_.pdf?disposition=inline',
- 'RWE':'https://www.rwe.com/rwe-zwischenmitteilung-Q1-Q3-2026'
-}
-END='2026-09-30'
-
 def news(name,raw):
     if name=='Allianz':
         if b'<!DOCTYPE' in raw.upper():return
@@ -38,11 +28,16 @@ def news(name,raw):
         yield dt.datetime.strptime(date[1],'%d %b %Y').date(),link[1],'EQS · '+label
 
 def text_pdf(raw):
+    if raw.startswith(b'PK'):
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            files=[f for f in z.infolist() if f.filename.lower().endswith('.pdf')]
+            if len(files)!=1 or files[0].file_size>35000000:raise ValueError('PDF im Archiv unklar')
+            raw=z.read(files[0])
     if not raw.startswith(b'%PDF-'):raise ValueError('Kein PDF')
     run=subprocess.run(['pdftotext','-layout','-f','1','-l','16','-','-'],input=raw,timeout=18,check=True,capture_output=True)
     return ' '.join(run.stdout.decode('utf-8').split())
 
-def metric(name,t,period=END):
+def metric(name,t,period):
     year=int(period[:4])
     prior=year-1
     q=archive.ENDS.index(period[5:])+1
@@ -65,6 +60,9 @@ def metric(name,t,period=END):
         m=re.search(head+(pair+r' [-–0-9,.]+ [-–0-9,.]+ ' if q in (2,3) else '')+pair+r'(?= |$)',t)
         if m:return 'Umsatz',m.groups()[-1]+' Mio. €'
     if name=='Merck' and 'Merck-Konzern' in t:
+        if q==4:
+            m=re.search(rf'Merck-Konzern Veränderung in Mio. € {year} {prior} in Mio. € in % Umsatzerlöse '+number+' '+number+' ',t)
+            if m:return 'Umsatz',m[1]+' Mio. €'
         tag=['Q1 ',r'Jan\.-Jun[i.]? ',r'Jan\.-Sept\. ',''][q-1]
         head=rf'{tag}{year} {tag}{prior} Veränderung Umsatzerlöse '
         m=re.search(head+(number+' '+number+r' [-–0-9,.]+ % ' if q in (2,3) else '')+number+r'(?= |$)',t)
@@ -80,7 +78,7 @@ def refresh(previous,radar):
     facts={s['company']:dict(s.get('quarter') or s.get('fact9m') or {})
            for s in previous.values() if s.get('company') in archive.ISIN}
     # Two searches per run, oldest first. Allow at least 60 seconds between archive visits.
-    due=sorted(archive.ISIN,key=lambda n:facts.get(n,{}).get('attemptDay',''))
+    due=sorted(archive.ISIN,key=lambda n:(facts.get(n,{}).get('attemptDay',''),not facts.get(n,{}).get('offline')))
     last=0
     def pause():
         nonlocal last
@@ -92,7 +90,7 @@ def refresh(previous,radar):
         f['attemptDay']=today
         try:
             pause()
-            end,url=archive.discover(name,radar.TODAY)
+            end,url=archive.discover(name,radar.TODAY,pause)
             print('Archiv',name,end,flush=True)
             f['searched']=today
             f.pop('offline',None)
@@ -114,7 +112,7 @@ def apply(results,previous,radar,facts):
     paused=False
     for s,_ in results:
         name=s['company']
-        if name not in PDF:continue
+        if name not in archive.ISIN:continue
         if name in facts:
             f=s['quarter']=facts[name]
             end=f.get('latest') or f.get('period')

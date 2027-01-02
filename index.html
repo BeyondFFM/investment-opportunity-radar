@@ -620,7 +620,7 @@ function showMonitor(){
     if(f.latest)link(f.link,period(f.latest)+' · Bericht gefunden, Kennzahl ungeprüft')
     if(f.period){
      link(f.url,period(f.period)+' · '+f.label+' '+f.value)
-     add(td,'small','','PDF geprüft · '+formatDate(f.checked))
+     add(td,'small','','Bericht geprüft · '+formatDate(f.checked))
     }
     if(f.offline)add(td,'small','error','Archivprüfung fehlgeschlagen · erneuter Versuch folgt')
     else if(f.searched)add(td,'small','','Archiv geprüft · '+formatDate(f.searched))

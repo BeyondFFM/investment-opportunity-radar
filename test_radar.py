@@ -139,9 +139,9 @@ class DaxReports(unittest.TestCase):
         import dax
         b='Bayer-Konzern 9M 2025 9M 2026 nominal wpb. Umsatzerlöse 1.111 2.222 3,1 0,1 3.333 4.444'
         m='Merck-Konzern Jan.-Sept. 2026 Jan.-Sept. 2025 Veränderung Umsatzerlöse 1.111 2.222 3,1 % 3.333 4.444'
-        self.assertEqual(dax.metric('Bayer',b)[1],'4.444 Mio. €')
-        self.assertEqual(dax.metric('Merck',m)[1],'3.333 Mio. €')
-        with self.assertRaises(ValueError):dax.metric('Bayer',b.replace('2026','2027'))
+        self.assertEqual(dax.metric('Bayer',b,'2026-09-30')[1],'4.444 Mio. €')
+        self.assertEqual(dax.metric('Merck',m,'2026-09-30')[1],'3.333 Mio. €')
+        with self.assertRaises(ValueError):dax.metric('Bayer',b.replace('2026','2027'),'2026-09-30')
 
     def test_ticker(self):
         import dax
@@ -164,3 +164,38 @@ class DaxReports(unittest.TestCase):
         text='Bayer-Konzern Q1 2026 Q1 2027 nominal wpb. Umsatzerlöse 1.111 2.222'
         self.assertEqual(dax.metric('Bayer',text,'2027-03-31')[1],'2.222 Mio. €')
         with self.assertRaises(ValueError):dax.metric('Bayer',text,'2028-03-31')
+
+    def test_commerzbank_archive(self):
+        import archive,datetime
+        url=archive.BASE+'/media/document/'+'a'*36+'/assets/report.pdf'
+        rows=[(title+' German',url) for title in ['Zwischenmitteilung zum 31. März 2027',
+              'Zwischenbericht zum 30. Juni 2027','Zwischenmitteilung zum 30. September 2027',
+              'Konzern Geschäftsbericht 2026','Vergütungsbericht 2026']]
+        self.assertEqual([x[0] for x in archive.documents(rows,datetime.date(2027,11,1))],
+                         ['2027-03-31','2027-06-30','2027-09-30','2026-12-31'])
+
+    def test_ambiguous_report(self):
+        import dax,datetime
+        from unittest.mock import patch,Mock
+        prev={'a':dict(company='Allianz',quarter=dict(period='2026-09-30',value='143,0 Mrd. €'))}
+        radar=Mock(TODAY=datetime.date(2027,4,30))
+        radar.get.return_value=b'Access denied'
+        with patch('archive.ISIN',{'Allianz':'DE0008404005'}),patch('archive.discover',return_value=('2027-03-31','https://example.org/new.pdf')),patch('dax.time.sleep'):
+            fact=dax.refresh(prev,radar)['Allianz']
+        self.assertEqual(fact['latest'],'2027-03-31')
+        self.assertEqual(fact['period'],'2026-09-30')
+        self.assertEqual(fact['value'],'143,0 Mrd. €')
+
+    def test_multiple_documents(self):
+        import dax, io, zipfile
+        data=io.BytesIO()
+        with zipfile.ZipFile(data,'w') as z:
+            z.writestr('1.pdf',b'%PDF-')
+            z.writestr('2.pdf',b'%PDF-')
+        with self.assertRaisesRegex(ValueError,'Archiv unklar'):dax.text_pdf(data.getvalue())
+
+    def test_merck_annual(self):
+        import dax
+        row='Merck-Konzern Veränderung in Mio. € 2025 2024 in Mio. € in % Umsatzerlöse 21.102 21.156 -54 -0,3 %'
+        self.assertEqual(dax.metric('Merck',row,'2025-12-31')[1],'21.102 Mio. €')
+        with self.assertRaises(ValueError):dax.metric('Merck',row,'2025-06-30')
