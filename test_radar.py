@@ -341,3 +341,11 @@ class International(unittest.TestCase):
                 self.assertTrue(f['url'].startswith('https://'))
                 self.assertTrue(f['value'] and f['label'])
                 self.assertLessEqual(f['period'],f['checked'])
+
+    def test_supplementary_results(self):
+        import periodic
+        t='H1 FY27 1 H1 FY26 Reported €m €m change % Revenue 21,853 19,609 11.4'
+        self.assertEqual(periodic.parse('Vodafone',t,dt.date(2027,1,1)),('2026-09-30','6M','Umsatz','21.853 Mio. EUR'))
+        with self.assertRaises(ValueError):periodic.parse('Vodafone',t.replace('FY26','FY25'),dt.date(2027,1,1))
+        t='(€m) Q3 2025 Q3 2026 Change Sales Growth Net sales 12,434 14,444 +14.3%'
+        self.assertEqual(periodic.parse('Sanofi',t,dt.date(2027,1,1))[-1],'14.444 Mio. EUR')

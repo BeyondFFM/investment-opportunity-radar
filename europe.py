@@ -3,7 +3,7 @@ import json,re,html,time
 from pathlib import Path
 from urllib.parse import urljoin,urlsplit,unquote
 from decimal import Decimal
-import archive,tables
+import archive,tables,periodic
 
 SITES=json.loads(Path(__file__).with_name('europe.json').read_text())
 IR={'1&1':('DE0005545503','1&1'),'IONOS':('DE000A3E00M1','ionos'),
@@ -114,12 +114,15 @@ def parse(name,t,today):
 def refresh(previous,radar):
     import dax
     facts={}
-    for name,site in SITES.items():
+    for name,site in {**SITES,**periodic.SITES}.items():
         old=previous.get(name,{})
         if name in IR:continue
-        if old.get('directoryDay')==radar.TODAY.isoformat():continue
+        if old.get('directoryDay')==radar.TODAY.isoformat() and old.get('directory')==site:continue
         f=facts[name]=dict(directory=site,directoryDay=radar.TODAY.isoformat())
         try:
+            if name in periodic.SITES:
+                periodic.refresh(name,f,old,radar)
+                continue
             docs=documents(name,radar.get(site))
             if not docs:raise ValueError('Kein eindeutiges Dokument')
             y,q,url=docs[0]
