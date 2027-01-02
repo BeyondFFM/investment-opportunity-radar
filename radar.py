@@ -1,4 +1,5 @@
 """Issuer and register monitor. Persist facts and operating metrics, never feed text."""
+import events
 import csv
 import datetime as dt
 import json
@@ -72,6 +73,9 @@ def classify(name,title,lead):
             'Der bislang vorgesehene Mittelzufluss aus dem Verkauf entfällt. Das kann die Tilgung von Schulden verzögern.',
             'Die betroffenen Vermögenswerte können weiterhin Erträge liefern.',
             'Gibt es einen Ersatzkäufer und welche Finanzierung wird bis dahin benötigt?',True)
+    if events.BLOCK.search(t):return
+    expanded=events.detect(name,t,lead)
+    if expanded and expanded[0]!='Auftrag':return expanded
     if re.search('Ausbau .{0,30}KI-Kapazitäten',t,re.I) and re.search(r'baut .{0,45}KI-Rechenkapazitäten .{0,55}aus',lead,re.I):
         return ('Kapazitätsausbau','Mehr Rechenkapazität für KI',name+' erweitert die Rechenkapazitäten für KI-Anwendungen.',
             'Der Ausbau kann mehr Kundenlast abdecken. Für den Ertrag zählt die Auslastung nach Inbetriebnahme.',
@@ -120,6 +124,7 @@ def classify(name,title,lead):
         return ('Auftrag','Auftrag über '+v,name+' meldet einen Auftrag über '+v+'.',
             'Die Umsatzverteilung hängt vom Lieferplan ab.','Der Vertragswert gibt keine Auskunft über die Marge.',
             'Welche Teile sind verbindlich und wann beginnt die Lieferung?',False)
+    if expanded:return expanded
     if re.search(r'\b(?:reports|announces|delivers)\b.*\b(?:quarter|annual|full year)\b.*\bresults\b',t,re.I) and not re.search('preliminary|will|conference',t,re.I):
         return ('Quartalszahlen','Neue Geschäftszahlen',name+' hat Geschäftszahlen veröffentlicht.',
             'Ergebnis und operativer Mittelzufluss sollten mit dem Vorjahreszeitraum verglichen werden.',
@@ -313,6 +318,7 @@ def main():
         edgar.apply(results,radar,previous,mapping,future)
         releases.apply(results,previous,radar)
         financials.apply(results,previous,international.result(),directories.result(),radar)
+    events.filings(results,radar)
     html,new=update(html,results)
     if new:
         archive=Path('Berichte')/NOW.strftime('%Y-%m-%d-%H%M%S')
