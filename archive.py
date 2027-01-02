@@ -41,11 +41,28 @@ def documents(rows,today,name=None):
         period=period_end(name,int(match[2]),q)
         if period<=today.isoformat():yield period,url
 
+def fresenius(page,today):
+    base='https://www.fresenius.com'
+    page.goto(base+'/financial-reports-and-presentations',wait_until='domcontentloaded',timeout=25000)
+    page.locator('#mediacenter-list-quarterly a[href$=".pdf"]').first.wait_for(state='attached',timeout=20000)
+    rows=page.locator('a[href$=".pdf"]').evaluate_all(
+        "links=>links.map(a=>[a.textContent.split('(PDF')[0],a.href])")
+    found=[]
+    for title,url in rows:
+        if not url.startswith(base+'/sites/default/files/'):continue
+        match=re.fullmatch(r'(?:Quarterly Financial Report (Q[1-4])|Half-year Financial Report H1|Annual Report) (20\d\d) \(IFRS\)',title.strip(),re.I)
+        if match:
+            q=int(match[1][1]) if match[1] else (2 if 'half-year' in title.lower() else 4)
+            end=period_end('Fresenius',int(match[2]),q)
+            if end<=today.isoformat():found.append((end,url))
+    return max(found)
+
 def discover(name,today,pause=None):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel='chrome',args=['--disable-background-networking'])
         page=browser.new_page()
+        if name=='Fresenius':return fresenius(page,today)
         path=('/company/5b6e7203-ea7c-11e8-902f-2c44fd856d8c/downloads'
               if name=='Commerzbank' else '/suche?q='+ISIN[name])
         paths=[path]

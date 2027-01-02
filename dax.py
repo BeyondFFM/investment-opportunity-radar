@@ -111,9 +111,11 @@ def refresh(previous,radar):
         if last:time.sleep(max(0,61+last-time.monotonic()))
         last=time.monotonic()
     batch=14 if os.getenv('GITHUB_EVENT_NAME')=='schedule' else 2
+    if os.getenv('GITHUB_EVENT_NAME')=='workflow_dispatch':
+        due.sort(key=lambda n:not (facts.get(n,{}).get('offline') or facts.get(n,{}).get('latest')))
     for name in due[:batch]:
         f=facts.setdefault(name,{})
-        if f.get('attemptDay')==today:continue
+        if f.get('attemptDay')==today and os.getenv('GITHUB_EVENT_NAME')!='workflow_dispatch':continue
         f['attemptDay']=today
         try:
             pause()
@@ -123,7 +125,7 @@ def refresh(previous,radar):
             f.pop('offline',None)
             if end<=f.get('period','') or end<f.get('latest',''):continue
             f.update(latest=end,link=url)
-            pause()
+            if url.startswith(archive.BASE+'/'):pause()
             raw=radar.get(url,35000000)
             layout=layout_pdf(raw)
             t=' '.join(layout.split())

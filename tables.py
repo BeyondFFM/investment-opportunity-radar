@@ -20,6 +20,12 @@ def number(x,german):
 def extract(name,layout,today,expected=None):
     if not archive.matches(name,' '.join(layout.split())):raise ValueError('Firma')
     text=' '.join(layout.split())
+    if name=='Fresenius':
+        hit=re.search(r'€ in millions Q([1-4]) / (20\d\d) Growth currency (?:Q1 [–-] [234] / \2 Growth currency\d? )?Revenue[\d,]* ([\d,]+) [-\d]+%',text)
+        if hit:
+            end=archive.period_end(name,int(hit[2]),int(hit[1]))
+            if end<=today.isoformat() and (not expected or end==expected):
+                return end,'Umsatz',format(number(hit[3],False),',f').replace(',','.')+' Mio. €','Q'+hit[1]+' '+hit[2]
     if name=='Siemens Energy':
         hit=re.search(r'Siemens Energy Annual Report (20\d\d).{0,900}?Profit before Special items Net income Special items \(in millions of €\) \(in millions of €\) [-\d.]+% [-\d,]+ ([-\d,]+) Order Backlog',text)
         if hit:
@@ -45,6 +51,13 @@ def extract(name,layout,today,expected=None):
         if key not in ROWS:continue
         heads=lines[max(0,i-10):i]
         context=' '.join(' '.join(heads).split())
+        # Two-line headers with a repeated period above the two year columns.
+        stacked=re.search(r'(?:^| )(Q1[-–]Q?[234]|Q[1-4]|[369]M|12M) \1 (?:Veränderung|Change|% Change)[^\n]{0,100}?\n[^\d\n]{0,40}(20\d\d) (20\d\d)\b',
+                          '\n'.join(' '.join(h.split()) for h in heads),re.I|re.M)
+        if stacked:
+            token=stacked[1].upper()
+            if token.startswith(('Q1-','Q1–')):token=str(3*int(token[-1]))+'M'
+            heads=heads+[f'{token} {stacked[2]} {token} {stacked[3]}']
         if name in ('Siemens Healthineers','GEA Group','Deutsche Börse','Deutsche Bank','Siemens'):
             patterns={
                 'Siemens Healthineers':r'(Q[1-4]) \1 % Change \(in millions of €\) (20\d\d) (20\d\d)',

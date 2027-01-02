@@ -231,3 +231,15 @@ class DaxCoverage(unittest.TestCase):
                 for n,f in dax.refresh(previous,radar).items():previous[n]['quarter']=f
             self.assertEqual(search.call_count,40)
             self.assertEqual({call.args[0] for call in search.call_args_list},set(previous))
+
+    def test_stacked_periods(self):
+        import tables
+        data=('Deutsche Telekom\nin Mio. €\nQ1-Q3  Q1-Q3  Veränderung  Q3  Q3  Veränderung  Gesamtjahr\n'
+              '2026  2025  in %  2026  2025  in %  2025\nUmsatz und Ergebnis\n'
+              'Konzernumsatz  90.906  87.361  4,1  31.102  28.935  7,5  119.081')
+        self.assertEqual(tables.extract('Deutsche Telekom',data,dt.date(2027,1,1))[2:],('90.906 Mio. €','9M 2026'))
+
+    def test_fresenius(self):
+        import tables
+        text='Fresenius SE € in millions Q3 / 2026 Growth currency Q1 – 3 / 2026 Growth currency1 Revenue1,2 5,803 6% 4% 17,411 4% 4%'
+        self.assertEqual(tables.extract('Fresenius',text,dt.date(2027,1,1))[2:],('5.803 Mio. €','Q3 2026'))
