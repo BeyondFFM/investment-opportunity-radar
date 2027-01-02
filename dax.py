@@ -1,4 +1,5 @@
 """Complementary DAX disclosures and financial tables. Never archive PDF or RSS text."""
+import quarterly
 import archive, io, zipfile, tables, json, os
 from pathlib import Path
 import datetime as dt
@@ -103,6 +104,8 @@ def refresh(previous,radar):
     today=radar.TODAY.isoformat()
     facts={s['company']:dict(s.get('quarter') or s.get('fact9m') or {})
            for s in previous.values() if s.get('company') in archive.ISIN}
+    for name in quarterly.SOURCES:
+        if name in facts:quarterly.supplement(name,facts[name],radar,layout_pdf)
     # Oldest first. Three scheduled batches cover the entire DAX daily.
     due=sorted(archive.ISIN,key=lambda n:(facts.get(n,{}).get('attemptDay',''),not facts.get(n,{}).get('offline')))
     last=0
@@ -112,7 +115,7 @@ def refresh(previous,radar):
         last=time.monotonic()
     batch=14 if os.getenv('GITHUB_EVENT_NAME')=='schedule' else 2
     if os.getenv('GITHUB_EVENT_NAME')=='workflow_dispatch':
-        due.sort(key=lambda n:not (facts.get(n,{}).get('offline') or facts.get(n,{}).get('latest')))
+        due.sort(key=lambda n:(bool(facts.get(n,{}).get('period')),not (facts.get(n,{}).get('offline') or facts.get(n,{}).get('latest'))))
     for name in due[:batch]:
         f=facts.setdefault(name,{})
         if f.get('attemptDay')==today and os.getenv('GITHUB_EVENT_NAME')!='workflow_dispatch':continue
@@ -134,7 +137,10 @@ def refresh(previous,radar):
                 label,value=metric(name,t,end)
                 f.pop('span',None)
             except ValueError:
-                _,label,value,f['span']=tables.extract(name,layout,radar.TODAY,end)
+                try:
+                    _,label,value,f['span']=quarterly.extract(name,layout,radar.TODAY,end)
+                except ValueError:
+                    _,label,value,f['span']=tables.extract(name,layout,radar.TODAY,end)
             f.update(period=end,url=url,label=label,value=value,checked=today)
             for key in ('cached','latest','link'):f.pop(key,None)
         except Exception as exc:

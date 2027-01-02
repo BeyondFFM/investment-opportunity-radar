@@ -226,7 +226,7 @@ class DaxCoverage(unittest.TestCase):
     def test_three_batches(self):
         import dax, archive
         previous={n:dict(company=n) for n in archive.ISIN}
-        with patch.dict('os.environ',{'GITHUB_EVENT_NAME':'schedule'}),patch('dax.time.sleep'),patch('archive.discover',return_value=('2026-09-30','https://example.org/report')) as search,patch('builtins.print'),patch.object(radar,'get',return_value=b''):
+        with patch('quarterly.supplement'),patch.dict('os.environ',{'GITHUB_EVENT_NAME':'schedule'}),patch('dax.time.sleep'),patch('archive.discover',return_value=('2026-09-30','https://example.org/report')) as search,patch('builtins.print'),patch.object(radar,'get',return_value=b''):
             for _ in range(3):
                 for n,f in dax.refresh(previous,radar).items():previous[n]['quarter']=f
             self.assertEqual(search.call_count,40)
@@ -243,3 +243,38 @@ class DaxCoverage(unittest.TestCase):
         import tables
         text='Fresenius SE € in millions Q3 / 2026 Growth currency Q1 – 3 / 2026 Growth currency1 Revenue1,2 5,803 6% 4% 17,411 4% 4%'
         self.assertEqual(tables.extract('Fresenius',text,dt.date(2027,1,1))[2:],('5.803 Mio. €','Q3 2026'))
+
+class AdditionalQuarterSources(unittest.TestCase):
+    def test_population(self):
+        import archive,quarterly,dax
+        self.assertEqual(set(quarterly.SOURCES)|set(dax.HOSTS)|{'E.ON','Fresenius','Deutsche Telekom','RWE','Allianz','Merck','Bayer','Commerzbank'},set(archive.ISIN))
+
+    def test_year_change_and_domain(self):
+        import quarterly
+        root='https://www.prnewswire.com/news-releases/sap-quarterly-statement-'
+        links=[root+'q3-2026-123.html',root+'q1-2027-456.html','https://invalid.example/news-releases/sap-quarterly-statement-q2-2027-789.html']
+        self.assertEqual(quarterly.candidates('SAP',links,dt.date(2027,5,1)),[links[1],links[0]])
+
+    def test_currency_and_period(self):
+        import quarterly
+        today=dt.date(2027,4,30)
+        t='QIAGEN Q1 2027 results: Net sales of $555 million'
+        self.assertEqual(quarterly.extract('Qiagen',t,today)[2: ],('555 Mio. USD','Q1 2027'))
+        with self.assertRaises(ValueError):quarterly.extract('Qiagen',t,today,'2026-12-31')
+        with self.assertRaises(ValueError):quarterly.extract('Qiagen',t.replace('$','€'),today)
+        with self.assertRaises(ValueError):quarterly.extract('Qiagen',t,dt.date(2027,2,1))
+        t='Infineon Q1 FY 2027: Revenue of €4.123 billion'
+        self.assertEqual(quarterly.extract('Infineon',t,today),('2026-12-31','Umsatz','4.123 Mio. €','Q1 2027'))
+
+    def test_eon(self):
+        import quarterly
+        text='E.ON Finanzkennzahlen 1.-3. Quartal in Mio € 2027 2026 +/- % Außenumsatz 56.456 55.033'
+        self.assertEqual(quarterly.extract('E.ON',text,dt.date(2027,10,1))[2:],('56.456 Mio. €','9M 2027'))
+
+    def test_keep_confirmed(self):
+        import quarterly
+        f={'period':'2026-09-30','value':'1 Mio. €'}
+        with patch('quarterly.links',return_value=[]):
+            quarterly.supplement('Adidas',f,radar,None)
+        self.assertTrue(f['sourceError'])
+        self.assertEqual(f['period'],'2026-09-30')
