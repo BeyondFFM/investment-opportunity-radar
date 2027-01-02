@@ -162,7 +162,8 @@ def rss(host,issuer,raw,status=None):
         latest=max(day,latest or day)
         status['read']+=1
         if host.startswith(('ci-','de-','ch-')) and status.get('index')!='DAX 40' and status.get('company'):
-            import interims
+            import interims,releases
+            releases.candidate(status,t,day,link,TODAY)
             interims.observe(status,t,item.findtext('description',''),day,link,TODAY)
         if not recent(day):continue
         status['checked']+=1
@@ -297,7 +298,7 @@ def main():
     report,_=json.JSONDecoder().raw_decode(html.split('const monitor=',1)[1])
     previous={s['id']:s for s in report.get('sources',[])}
     import issuer, sys
-    import extra,edgar,feeds,dax,financials,europe
+    import extra,edgar,feeds,dax,financials,europe,releases
     radar=sys.modules[__name__]
     mapping=json.loads(Path('ciks.json').read_text())
     with ThreadPoolExecutor(4) as pool:
@@ -310,6 +311,7 @@ def main():
         feeds.run(results,radar,previous)
         dax.apply(results,previous,radar,facts.result())
         edgar.apply(results,radar,previous,mapping,future)
+        releases.apply(results,previous,radar)
         financials.apply(results,previous,international.result(),directories.result(),radar)
     html,new=update(html,results)
     if new:

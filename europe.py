@@ -7,7 +7,7 @@ import archive,tables
 
 SITES=json.loads(Path(__file__).with_name('europe.json').read_text())
 IR={'1&1':('DE0005545503','1&1'),'IONOS':('DE000A3E00M1','ionos'),
-    'HelloFresh':('DE000A161408','hellofresh'),'ProSiebenSat.1':('DE000PSM7770','prosiebensat')}
+    'ProSiebenSat.1':('DE000PSM7770','prosiebensat')}
 PATTERNS={
 'Fraport':'interim.release','freenet':'month.statement|quarterly.statement|half.year.report',
 'Deutsche Pfandbriefbank':'quarterly.information|semi.annual.financial','Fielmann':'interim.statement|half.year',
@@ -17,6 +17,20 @@ PATTERNS={
 
 def documents(name,raw):
     site=SITES[name]
+    if name=='HelloFresh':
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b=pw.chromium.launch(channel='chrome')
+            page=b.new_page()
+            page.goto(site,wait_until='domcontentloaded',timeout=20000)
+            sel='a[href*="DE000A161408-"]'
+            page.locator(sel).first.wait_for(state='attached',timeout=16000)
+            urls=page.locator(sel).evaluate_all("aa=>aa.map(a=>a.href)")
+        return sorted([(int(m[2]),int(m[1]),u) for u in urls if (m:=re.fullmatch(r'https://ir\.hellofreshgroup\.com/media/document/[a-f0-9-]+/assets/DE000A161408-Q([1-4])-(20\d\d)-EQ-E-\d+\.pdf(?:\?disposition=inline)?',u))],reverse=True)
+    if name=='Adecco':
+        return sorted(set((int(m[2]),int(m[1]),m[0]) for m in re.finditer(r'https://www\.adeccogroup\.com/[^"<> ]{1,165}/Q([1-4])-(20\d\d)-Results?\.pdf',raw.decode(errors='replace').replace('\\/','/'),re.I)),reverse=True)
+    if name=='Schneider Electric':
+        return sorted(set((int(m[2]),int(m[1]),urljoin(site,m[0])) for m in re.finditer(r'/ww/en/assets/pdf/release-Q([1-4])-revenues-(20\d\d)',raw.decode(errors='replace'),re.I)),reverse=True)
     found=[]
     for link in re.findall(r'href="([^"]+)"',raw.decode(errors='replace')):
         u=urljoin(site,html.unescape(link))
@@ -44,6 +58,18 @@ def parse(name,t,today):
         if end>today.isoformat():raise ValueError('Zukunft')
         val=format(tables.number(x,de),',f').translate(str.maketrans(',.','.,'))
         return end,(str(int(q)*3)+'M' if cum else 'Q'+str(q)+' '+str(y)),label,val+' '+unit
+    if name=='HelloFresh':
+        q,y,v=match(r'HelloFresh SE Quarterly Statement Q([1-4]) (20\d\d) .{0,1800}Key figures .in MEUR. 3 months ended .{0,145}?Results of operations Group Revenue (?:1 )?([\d,.]+) ')
+        return fact(y,q,v)
+    if name=='ProSiebenSat.1':
+        q,y,v=match(r'in Mio Euro Q([1-4]) (20\d\d) Q\1 20\d\d Veränderung abs. Veränderung in % .{0,135}?Umsatzerlöse ([\d.]+) ')
+        return fact(y,q,v,de=True)
+    if name=='Schneider Electric':
+        y,q,v=match(r'(20\d\d) Q([1-4]) revenues were €([\d,]+) million')
+        return fact(y,q,v)
+    if name=='Adecco':
+        q,y,v=match(r'EUR millions, unless otherwise stated Q([1-4]) (\d\d) Q\1 \d\d CHANGE Reported Organic Revenues ([\d,]+) ')
+        return fact('20'+y,q,v)
     if name=='IONOS':
         month,y,v=match(r'AUSGEWÄHLTE KENNZAHLEN \d+\. (März|Juni|September|Dezember) \d+\. \1 (20\d\d) 20\d\d Veränderung ERGEBNIS \(in T€\) Umsatz ([\d.]+) ')
         return fact(y,['märz','juni','september','dezember'].index(month.lower())+1,v,unit='Tsd. EUR',cum=True,de=True)

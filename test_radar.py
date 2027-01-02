@@ -318,3 +318,26 @@ class International(unittest.TestCase):
         old={'test':{'quarter':{'period':'2026-09-30','value':'2 Mio. EUR'}}}
         financials.apply([(s,[])],old,({},{}),{},radar)
         self.assertEqual(s['quarter']['value'],'2 Mio. EUR')
+
+    def test_release_validation(self):
+        import releases
+        day=dt.date(2026,10,26)
+        text='Third quarter 2026 Key highlights Q3 2026 Sales amounted to SEK 23,455 million'
+        self.assertEqual(releases.parse('Saab',text,day)[-1],'23.455 Mio. SEK')
+        with self.assertRaises(ValueError):releases.parse('Saab',text.replace('SEK','EUR'),day)
+        s={'company':'Saab'}
+        releases.candidate(s,'Invitation Q3 results',day,'https://example.org',day)
+        self.assertNotIn('_report',s)
+
+    def test_public_monitor_links(self):
+        from pathlib import Path
+        import json
+        html=Path(__file__).with_name('index.html').read_text()
+        rows=json.JSONDecoder().raw_decode(html.split('const monitor=',1)[1])[0]['sources']
+        self.assertEqual(len({s['id'] for s in rows}),200)
+        for s in rows:
+            f=s.get('quarter',{})
+            if f.get('period'):
+                self.assertTrue(f['url'].startswith('https://'))
+                self.assertTrue(f['value'] and f['label'])
+                self.assertLessEqual(f['period'],f['checked'])

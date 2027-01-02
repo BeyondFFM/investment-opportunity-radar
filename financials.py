@@ -80,7 +80,7 @@ def apply(results,previous,sec,directories,radar):
         for x in (s.get('quarter',{}),latest.get(n,{}),directories.get(n,{})):
             if x.get('directoryDay'):
                 f.pop('sourceError',None)
-            for key in ('directory','directoryDay','sourceError','attemptDay','searched','offline'):
+            for key in ('directory','directoryDay','releaseDay','sourceError','attemptDay','searched','offline'):
                 if key in x:f[key]=x[key]
             if x.get('searched') and not x.get('offline'):f.pop('offline',None)
             if x.get('latest','')>max(f.get('period',''),f.get('latest','')):
