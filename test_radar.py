@@ -251,8 +251,8 @@ class AdditionalQuarterSources(unittest.TestCase):
 
     def test_year_change_and_domain(self):
         import quarterly
-        root='https://www.prnewswire.com/news-releases/sap-quarterly-statement-'
-        links=[root+'q3-2026-123.html',root+'q1-2027-456.html','https://invalid.example/news-releases/sap-quarterly-statement-q2-2027-789.html']
+        root='https://news.sap.com/'
+        links=[root+'2026/10/sap-announces-q3-2026-results/',root+'2027/04/sap-announces-q1-2027-results/','https://invalid.example/2027/07/sap-announces-q2-2027-results/']
         self.assertEqual(quarterly.candidates('SAP',links,dt.date(2027,5,1)),[links[1],links[0]])
 
     def test_currency_and_period(self):
@@ -278,3 +278,8 @@ class AdditionalQuarterSources(unittest.TestCase):
             quarterly.supplement('Adidas',f,radar,None)
         self.assertTrue(f['sourceError'])
         self.assertEqual(f['period'],'2026-09-30')
+
+    def test_sap_nominal(self):
+        import quarterly
+        t='SAP Announces Q2 and Half-Year 2027 Results Total revenue down 2% and up 1% at constant currencies'
+        self.assertEqual(quarterly.extract('SAP',t,dt.date(2027,8,1))[2:],('-2 %','Q2 2027'))

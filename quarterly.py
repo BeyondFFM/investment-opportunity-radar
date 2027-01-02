@@ -13,7 +13,7 @@ PATTERNS={
  'Heidelberg Materials':r'HM_EN_\d{6}',
  'Infineon':r'infpr20\d{4}-\d+e\.pdf',
  'Scout24':r'Scout24_Report_Q|Half_Year_Report|annual_report',
- 'SAP':r'/news-releases/sap-quarterly-statement-q',
+ 'SAP':r'/20\d\d/\d\d/sap-announces-q[1-4]-(?:and-(?:half-year|fy)-)?20\d\d-results/',
  'Adidas':r'/press-releases/.*(?:quarter|half-year|reports|full-year)',
  'Airbus':r'/press-releases/.*airbus-reports-.*results',
  'BASF':r'BASF_(Quarterly-Statement|Half-Year|Report)',
@@ -93,8 +93,8 @@ def extract(name,layout,today,expected=None):
         q,y,v=find(r'Q([1-4]) (20\d\d) results: Net sales of \$([\d.]+) million')
         return result(y,q,v,'Nettoumsatz','Mio. USD')
     if name=='SAP':
-        q,y,v=find(r'Group Results at a Glance .{0,80}?€ million.{0,50}?Q([1-4]) (20\d\d) Q\1 20\d\d.{0,1100}?Total revenue ([\d,]+) ')
-        return result(y,q,v)
+        q,y,direction,v=find(r'SAP Announces Q([1-4]) (?:and (?:Half-Year|FY) )?(20\d\d) Results.{0,1000}?Total revenue (up|down) (\d+(?:\.\d+)?)%')
+        return result(y,q,('-' if direction.lower()=='down' else '')+v,'Umsatz ggü. Vorjahr','%')
     if name=='Airbus':
         months,y,v=find(r'Amounts in Euros\) Consolidated Airbus ([369]|12)m (20\d\d) \1m 20\d\d Change Revenues , in millions (?:thereof defence, in millions )?([\d,]+) ')
         return result(y,int(months)//3,v,cumulative=True)
@@ -133,7 +133,7 @@ def extract(name,layout,today,expected=None):
 
 def supplement(name,f,radar,layout_pdf):
     today=radar.TODAY.isoformat()
-    if name not in SOURCES or f.get('sourceDay')==today:return
+    if name not in SOURCES or (f.get('sourceDay')==today and f.get('directory')==SOURCES[name]):return
     f['sourceDay']=today
     f['directory']=SOURCES[name]
     try:

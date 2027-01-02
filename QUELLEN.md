@@ -46,7 +46,7 @@ Für 31 DAX-Werte und 42 US-Unternehmen bleibt GLEIF die Hauptquelle für Rechts
 
 ### Ergänzungen für die 17 zuvor offenen Unternehmen
 
-- quarter_sources.json enthält 15 öffentliche Unternehmensverzeichnisse und den SAP-Pressekanal bei PR Newswire. Die dort veröffentlichten SAP-Zahlen sind Unternehmensangaben. Für E.ON wertet quarterly.py die Finanzkennzahlen des deutschen Originalberichts im Handelsblatt-IR-Center aus. Der Direktabruf bei E.ON war gesperrt.
+- quarter_sources.json enthält 16 öffentliche Unternehmensverzeichnisse. Für SAP gilt die nominale Umsatzveränderung gegenüber dem Vorjahresquartal laut SAP News Center. Für E.ON wertet quarterly.py die Finanzkennzahlen des deutschen Originalberichts im Handelsblatt-IR-Center aus. Der Direktabruf bei E.ON war gesperrt.
 - Der erste Tageslauf prüft die zusätzlichen Verzeichnisse. Eine unveränderte Dokumentadresse löst keinen erneuten Download aus. Korrekturen unter derselben Adresse können dadurch unentdeckt bleiben. Die ISIN-Suche läuft zusätzlich nach ihrem eigenen Zeitplan.
 - Berichte und Ergebnisveröffentlichungen werden anhand von Firma, Berichtszeitraum, Tabellenstruktur bzw. Textmuster und Einheit geprüft. Bei Continental gilt der Umsatz fortgeführter Aktivitäten, bei Hochtief der operative Konzerngewinn, bei Hannover Rück der Bruttorückversicherungsumsatz und bei Qiagen der Nettoumsatz in USD. Q4 bei Infineon endet im September.
 - Ein Link zur Kennzahl führt zum Originalbeleg, der Link zur Zusatzquelle zur Übersicht. Reine Ergebnismeldungen ersetzen keine vollständige Prüfung des Abschlusses. Unbekannte Formate führen zu einem Prüfhinweis. Keine Übernahme von Meldungstexten oder PDF-Dateien ins Repository.
