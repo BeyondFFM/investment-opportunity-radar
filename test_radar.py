@@ -199,3 +199,35 @@ class DaxReports(unittest.TestCase):
         row='Merck-Konzern Veränderung in Mio. € 2025 2024 in Mio. € in % Umsatzerlöse 21.102 21.156 -54 -0,3 %'
         self.assertEqual(dax.metric('Merck',row,'2025-12-31')[1],'21.102 Mio. €')
         with self.assertRaises(ValueError):dax.metric('Merck',row,'2025-06-30')
+
+class DaxCoverage(unittest.TestCase):
+    def test_population(self):
+        import archive
+        self.assertEqual(set(archive.ISIN),{r['company'] for r in radar.SOURCES if r['index']=='DAX 40'})
+        self.assertEqual(len(set(archive.ISIN.values())),40)
+
+    def test_shifted_fiscal_year(self):
+        import archive
+        for n in archive.SEPTEMBER:
+            self.assertEqual(archive.period_end(n,2027,1),'2026-12-31')
+            self.assertEqual(archive.period_end(n,2027,4),'2027-09-30')
+
+    def test_bilingual(self):
+        import tables
+        text='BASF SE\nin Mio. €  Q3 2025  Q3 2026\nUmsatz  2.350  2.150'
+        today=dt.date(2026,12,31)
+        self.assertEqual(tables.extract('BASF',text,today)[2: ],('2.150 Mio. €','Q3 2026'))
+        with self.assertRaises(ValueError):tables.extract('Henkel',text,today)
+        with self.assertRaises(ValueError):tables.extract('BASF',text,today,'2026-06-30')
+        with self.assertRaises(ValueError):tables.extract('BASF',text.replace('Mio. €','Stück'),today)
+        text='SAP SE\nEUR million  9M 2026  9M 2025\nRevenue  1,203.5  1,000'
+        self.assertEqual(tables.extract('SAP',text,today)[2:],('1.203,5 Mio. €','9M 2026'))
+
+    def test_three_batches(self):
+        import dax, archive
+        previous={n:dict(company=n) for n in archive.ISIN}
+        with patch.dict('os.environ',{'GITHUB_EVENT_NAME':'schedule'}),patch('dax.time.sleep'),patch('archive.discover',return_value=('2026-09-30','https://example.org/report')) as search,patch('builtins.print'),patch.object(radar,'get',return_value=b''):
+            for _ in range(3):
+                for n,f in dax.refresh(previous,radar).items():previous[n]['quarter']=f
+            self.assertEqual(search.call_count,40)
+            self.assertEqual({call.args[0] for call in search.call_args_list},set(previous))

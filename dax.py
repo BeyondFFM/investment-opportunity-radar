@@ -1,5 +1,6 @@
 """Complementary DAX disclosures and financial tables. Never archive PDF or RSS text."""
-import archive, io, zipfile
+import archive, io, zipfile, tables, json, os
+from pathlib import Path
 import datetime as dt
 import re, subprocess, time
 from email.utils import parsedate_to_datetime
@@ -27,7 +28,7 @@ def news(name,raw):
         label={'pvr':'Stimmrechte','dd':'Eigengeschäft','cms':'Kapitalmarkt','adhoc':'Ad hoc'}[link[2]]
         yield dt.datetime.strptime(date[1],'%d %b %Y').date(),link[1],'EQS · '+label
 
-def text_pdf(raw):
+def layout_pdf(raw):
     if raw.startswith(b'PK'):
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
             files=[f for f in z.infolist() if f.filename.lower().endswith('.pdf')]
@@ -35,7 +36,10 @@ def text_pdf(raw):
             raw=z.read(files[0])
     if not raw.startswith(b'%PDF-'):raise ValueError('Kein PDF')
     run=subprocess.run(['pdftotext','-layout','-f','1','-l','16','-','-'],input=raw,timeout=18,check=True,capture_output=True)
-    return ' '.join(run.stdout.decode('utf-8').split())
+    return run.stdout.decode('utf-8')
+
+def text_pdf(raw):
+    return ' '.join(layout_pdf(raw).split())
 
 def metric(name,t,period):
     year=int(period[:4])
@@ -73,18 +77,41 @@ def metric(name,t,period):
         if m:return 'Operatives Ergebnis',m[1].replace(' ','.')+' Mio. €'
     raise ValueError('Spalten nicht erkannt')
 
+HOSTS=json.loads(Path(__file__).with_name('report_hosts.json').read_text())
+
+def direct(status,f,radar):
+    name=status['company']
+    url=status.get('reports',{}).get('document','')
+    u=urlsplit(url)
+    if name not in HOSTS or u.scheme!='https' or u.netloc!=HOSTS[name] or '.pdf' not in u.path.lower():return
+    if url in (f.get('url'),f.get('tried')):return
+    try:
+        layout=layout_pdf(radar.get(url,35000000))
+        end,label,value,span=tables.extract(name,layout,radar.TODAY)
+        if end>f.get('period',''):
+            f.update(period=end,url=url,label=label,value=value,span=span,checked=radar.TODAY.isoformat())
+            if end>=f.get('latest',''):
+                f.pop('latest',None)
+                f.pop('link',None)
+        f.pop('tried',None)
+    except ValueError:
+        f['tried']=url
+    except Exception as exc:
+        print('Emittenten-PDF',name,type(exc).__name__)
+
 def refresh(previous,radar):
     today=radar.TODAY.isoformat()
     facts={s['company']:dict(s.get('quarter') or s.get('fact9m') or {})
            for s in previous.values() if s.get('company') in archive.ISIN}
-    # Two searches per run, oldest first. Allow at least 60 seconds between archive visits.
+    # Oldest first. Three scheduled batches cover the entire DAX daily.
     due=sorted(archive.ISIN,key=lambda n:(facts.get(n,{}).get('attemptDay',''),not facts.get(n,{}).get('offline')))
     last=0
     def pause():
         nonlocal last
         if last:time.sleep(max(0,61+last-time.monotonic()))
         last=time.monotonic()
-    for name in due[:2]:
+    batch=14 if os.getenv('GITHUB_EVENT_NAME')=='schedule' else 2
+    for name in due[:batch]:
         f=facts.setdefault(name,{})
         if f.get('attemptDay')==today:continue
         f['attemptDay']=today
@@ -98,9 +125,14 @@ def refresh(previous,radar):
             f.update(latest=end,link=url)
             pause()
             raw=radar.get(url,35000000)
-            t=text_pdf(raw)
-            if not re.search(r'Mio\.\s*(?:€|EUR|Euro)|Milliarden Euro',t):raise ValueError('Einheit')
-            label,value=metric(name,t,end)
+            layout=layout_pdf(raw)
+            t=' '.join(layout.split())
+            try:
+                if not re.search(r'Mio\.\s*(?:€|EUR|Euro)|Milliarden Euro',t):raise ValueError('Einheit')
+                label,value=metric(name,t,end)
+                f.pop('span',None)
+            except ValueError:
+                _,label,value,f['span']=tables.extract(name,layout,radar.TODAY,end)
             f.update(period=end,url=url,label=label,value=value,checked=today)
             for key in ('cached','latest','link'):f.pop(key,None)
         except Exception as exc:
@@ -115,9 +147,10 @@ def apply(results,previous,radar,facts):
         if name not in archive.ISIN:continue
         if name in facts:
             f=s['quarter']=facts[name]
+            direct(s,f,radar)
             end=f.get('latest') or f.get('period')
-            b=s['reports']
-            if end and (radar.TODAY-dt.date.fromisoformat(end)).days<=185 and b.get('date','')<end:
+            b=s.get('reports')
+            if b and end and (radar.TODAY-dt.date.fromisoformat(end)).days<=185 and b.get('date','')<end:
                 b.update(state='Fund',prior=b['state'],via='Berichtsstichtag',date=end,document=f.get('link') or f['url'])
         if name not in SITES:continue
         prev=previous.get(s['id'],{}).get('news',{})

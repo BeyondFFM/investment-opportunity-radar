@@ -16,7 +16,7 @@ jobs:
   radar:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
       - run: "python3 -m pip install --only-binary=:all: duckdb==1.4.5 playwright==1.60.0"
