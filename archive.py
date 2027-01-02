@@ -57,14 +57,14 @@ def fresenius(page,today):
             if end<=today.isoformat():found.append((end,url))
     return max(found)
 
-def discover(name,today,pause=None):
+def discover(name,today,pause=None,identity=None):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel='chrome',args=['--disable-background-networking'])
         page=browser.new_page()
         if name=='Fresenius':return fresenius(page,today)
         path=('/company/5b6e7203-ea7c-11e8-902f-2c44fd856d8c/downloads'
-              if name=='Commerzbank' else '/suche?q='+ISIN[name])
+              if name=='Commerzbank' else '/suche?q='+(identity[0] if identity else ISIN[name]))
         paths=[path]
         if name=='Commerzbank':
             paths=[path+'/quartalsberichte',path]
@@ -73,7 +73,8 @@ def discover(name,today,pause=None):
             if i and pause:pause()
             page.goto(BASE+path,wait_until='domcontentloaded',timeout=25000)
             page.locator('tr a[href*="/media/document/"]').first.wait_for(state='attached',timeout=18000)
-            if not page.url.startswith(BASE+'/company/') or not matches(name,page.locator('body').inner_text()[:500]):
+            title=page.locator('body').inner_text()[:500]
+            if not page.url.startswith(BASE+'/company/') or not (identity[1] in title.lower() if identity else matches(name,title)):
                 raise ValueError('Emittent unklar')
             rows=page.locator('tr:has(a[href*="/media/document/"])').evaluate_all(
                 "rows=>rows.map(r=>[r.innerText.replace(/\\s+/g,' '),r.querySelector('a[href*=\"/media/document/\"]').href])")

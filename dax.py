@@ -101,9 +101,10 @@ def direct(status,f,radar):
         print('Emittenten-PDF',name,type(exc).__name__)
 
 def refresh(previous,radar):
+    import europe
     today=radar.TODAY.isoformat()
     facts={s['company']:dict(s.get('quarter') or s.get('fact9m') or {})
-           for s in previous.values() if s.get('company') in archive.ISIN}
+           for s in previous.values() if s.get('company') in archive.ISIN or s.get('company') in europe.IR}
     for name in quarterly.SOURCES:
         if name in facts:quarterly.supplement(name,facts[name],radar,layout_pdf)
     # Oldest first. Three scheduled batches cover the entire DAX daily.
@@ -146,13 +147,38 @@ def refresh(previous,radar):
         except Exception as exc:
             if f.get('searched')!=today:f['offline']=True
             print('Quartalsprüfung',name,type(exc).__name__,str(exc)[:100])
+    if os.getenv('GITHUB_EVENT_NAME')=='schedule' and len(facts)>40:
+        import europe
+        for n in sorted(europe.IR,key=lambda k:facts.get(k,{}).get('attemptDay','')):
+            f=facts.setdefault(n,{})
+            if f.get('attemptDay')==today:continue
+            f['attemptDay']=today
+            try:
+                pause()
+                end,url=archive.discover(n,radar.TODAY,identity=europe.IR[n])
+                f.update(searched=today)
+                f.pop('offline',None)
+                if end<=f.get('period',''):break
+                f.update(latest=end,link=url)
+                pause()
+                layout=layout_pdf(radar.get(url,35000000))
+                actual,span,label,value=europe.parse(n,layout,radar.TODAY)
+                if actual!=end:raise ValueError('Stichtag')
+                f.update(period=end,url=url,span=span,label=label,value=value,checked=today,provider='IR-Center')
+                f.pop('latest',None)
+                f.pop('link',None)
+            except Exception:
+                if f.get('searched')!=today:f['offline']=True
+            break
     return facts
 
 def apply(results,previous,radar,facts):
     paused=False
     for s,_ in results:
         name=s['company']
-        if name not in archive.ISIN:continue
+        if name not in archive.ISIN:
+            if name in facts:s['quarter']=facts[name]
+            continue
         if name in facts:
             f=s['quarter']=facts[name]
             direct(s,f,radar)

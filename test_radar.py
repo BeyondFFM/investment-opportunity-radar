@@ -283,3 +283,38 @@ class AdditionalQuarterSources(unittest.TestCase):
         import quarterly
         t='SAP Announces Q2 and Half-Year 2027 Results Total revenue down 2% and up 1% at constant currencies'
         self.assertEqual(quarterly.extract('SAP',t,dt.date(2027,8,1))[2:],('-2 %','Q2 2027'))
+
+class International(unittest.TestCase):
+    def test_population(self):
+        import financials,europe
+        rest=[s for s in radar.SOURCES if s['index']!='DAX 40']
+        self.assertEqual(len(rest),160)
+        self.assertEqual(len(financials.NAMES),83)
+        for s in rest:
+            self.assertTrue(s['company'] in financials.CIK or s['company'] in europe.SITES or s['id'].startswith('ci-'))
+
+    def test_facts(self):
+        import financials
+        base=[financials.CIK['Apple'],'Revenues','USD',15000000,'2026-07-01','2026-09-30','0001234567-26-123456','Q3','10-Q','2026-11-05']
+        ytd=list(base)
+        ytd[4]='2026-01-01'
+        ytd[3]=45000000
+        out=financials.select([ytd,base],dt.date(2027,1,1))
+        self.assertEqual(out['Apple']['value'],'15 Mio. USD')
+        self.assertFalse(financials.select([base],dt.date(2026,10,31)))
+
+    def test_feed_fact(self):
+        import interims
+        s={'company':'Test'}
+        day=dt.date(2026,10,24)
+        interims.observe(s,'Invitation Q3 2026','Revenue SEK 500 million',day,'https://example.org',day)
+        self.assertNotIn('quarter',s)
+        interims.observe(s,'Report Q3 2026','Net sales totaled SEK 5,506 million',day,'https://example.org',day)
+        self.assertEqual(s['quarter']['value'],'5.506 Mio. SEK')
+
+    def test_preserve(self):
+        import financials
+        s={'id':'test','company':'Test','index':'','quarter':{'period':'2025-12-31'}}
+        old={'test':{'quarter':{'period':'2026-09-30','value':'2 Mio. EUR'}}}
+        financials.apply([(s,[])],old,({},{}),{},radar)
+        self.assertEqual(s['quarter']['value'],'2 Mio. EUR')
