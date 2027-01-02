@@ -74,5 +74,9 @@ def observe(status,title,description,day,url,today):
     if status['company'] not in ('Corem','Fabege','Balder','Catena') and re.search(r'\b(?:january|jan)\s*[-–]\s*(?:september|sep|jun)',title,re.I) and not re.search(Q+r'|july|january|9M|6M|nine months',lead[:pos],re.I) and not re.search(Q,title,re.I):return
     f.update(period=end,span=str(q*3)+'M' if cumulative else ('3M' if status['company']=='Addtech' else 'Q'+str(q)+' '+end[:4]),label=label,value=value,
              url=url,provider='Unternehmensmeldung',checked=today.isoformat())
+    import comparison
+    f['published']=day.isoformat()
+    f.pop('baseline',None)
+    comparison.feed_pair(f,lead,pos)
     f.pop('latest',None)
     f.pop('link',None)

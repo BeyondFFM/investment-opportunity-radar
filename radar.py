@@ -166,6 +166,7 @@ def rss(host,issuer,raw,status=None):
         if not t or day>TODAY:continue
         latest=max(day,latest or day)
         status['read']+=1
+        if recent(day):status.setdefault('_dates',{})[link]=day.isoformat()
         if host.startswith(('ci-','de-','ch-')) and status.get('index')!='DAX 40' and status.get('company'):
             import interims,releases
             releases.candidate(status,t,day,link,TODAY)
@@ -318,6 +319,8 @@ def main():
         edgar.apply(results,radar,previous,mapping,future)
         releases.apply(results,previous,radar)
         financials.apply(results,previous,international.result(),directories.result(),radar)
+    import comparison
+    comparison.apply(results,previous,radar)
     events.filings(results,radar)
     html,new=update(html,results)
     if new:
@@ -325,7 +328,7 @@ def main():
         archive.parent.mkdir(exist_ok=True)
         archive.with_suffix('.json').write_text(json.dumps({'signals':new},ensure_ascii=False,indent=2))
         archive.with_suffix('.md').write_text('# Automatische Meldungen '+TODAY.isoformat()+'\n'+''.join(
-            f"\n## {r['company']} · {r['date']}\n\n{r['fact']} {r['conclusion']} {r['counterarguments'][0]}\n\n{r['data_gaps'][0]}\n\n[Quelle]({r['sources'][0]['url']})\n" for r in new))
+            f"\n## {r['company']} · {r['date']}\n\n{r['fact']} {r['conclusion']} {r['counterarguments'][0]}\n\n{r['data_gaps'][0]}\n\n"+' '.join(f"[Quelle {i}]({q['url']})" for i,q in enumerate(r['sources'],1))+'\n' for r in new))
     page.write_text(html)
 
 if __name__=='__main__':main()

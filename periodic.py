@@ -86,3 +86,5 @@ def refresh(n,f,old,radar):
     t=quarterly.html_text(raw) if n in UK else dax.layout_pdf(raw)
     end,span,label,value=parse(n,t,radar.TODAY)
     f.update(period=end,span=span,label=label,value=value,provider='Unternehmensmeldung · Investegate' if n in UK else 'Investor Relations',url=url,checked=radar.TODAY.isoformat())
+    import comparison
+    comparison.document(n,f,t,radar.TODAY)

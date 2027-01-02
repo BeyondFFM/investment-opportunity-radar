@@ -107,6 +107,8 @@ def direct(status,f,radar):
         end,label,value,span=tables.extract(name,layout,radar.TODAY)
         if end>f.get('period','') or (primary and end==f.get('period')):
             f.update(period=end,url=url,label=label,value=value,span=span,checked=radar.TODAY.isoformat())
+            import comparison
+            comparison.document(name,f,layout,radar.TODAY)
             if end>=f.get('latest',''):
                 f.pop('latest',None)
                 f.pop('link',None)
@@ -166,6 +168,8 @@ def refresh(previous,radar):
                 except ValueError:
                     _,label,value,f['span']=tables.extract(name,layout,radar.TODAY,end)
             f.update(period=end,url=url,label=label,value=value,checked=today)
+            import comparison
+            comparison.document(name,f,layout,radar.TODAY)
             if migrating:
                 for key in ('sourceError','sourceDay','directory'):f.pop(key,None)
                 f['archiveType']='IR-Center'
@@ -191,6 +195,8 @@ def refresh(previous,radar):
                 actual,span,label,value=europe.parse(n,layout,radar.TODAY)
                 if actual!=end:raise ValueError('Stichtag')
                 f.update(period=end,url=url,span=span,label=label,value=value,checked=today,provider='IR-Center')
+                import comparison
+                comparison.document(n,f,layout,radar.TODAY)
                 f.pop('latest',None)
                 f.pop('link',None)
             except Exception:

@@ -131,6 +131,8 @@ def refresh(previous,radar):
             end,span,label,value=parse(name,t,radar.TODAY)
             if int(end[:4])!=y:raise ValueError('Jahr')
             f.update(period=end,span=span,label=label,value=value,provider='Investor Relations',url=url,checked=radar.TODAY.isoformat())
+            import comparison
+            comparison.document(name,f,t,radar.TODAY)
         except Exception as exc:
             f['sourceError']=True
             print('Finanzverzeichnis',name,type(exc).__name__)

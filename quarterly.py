@@ -156,6 +156,8 @@ def supplement(name,f,radar,layout_pdf):
             if name in PRIMARY and end<f.get('period',''):raise ValueError('Älterer Bericht')
             if end>=f.get('period',''):
                 f.update(period=end,url=url,label=label,value=value,span=span,checked=today)
+                import comparison
+                comparison.document(name,f,layout,radar.TODAY)
                 if end>=f.get('latest',''):
                     f.pop('latest',None)
                     f.pop('link',None)

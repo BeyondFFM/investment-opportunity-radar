@@ -17,16 +17,18 @@ def number(x,german):
     if not re.fullmatch(r'[-−–]?(?:\d{1,3}(?:'+re.escape(sep)+r'\d{3})+|\d+)(?:'+re.escape(point)+r'\d{1,2})?',x):raise ValueError('Zahlenformat')
     return Decimal(x.replace(sep,'').replace(point,'.').replace('−','-').replace('–','-'))
 
-def extract(name,layout,today,expected=None):
-    if not archive.matches(name,' '.join(layout.split())):raise ValueError('Firma')
+def extract(name,layout,today,expected=None,paired=False):
+    if paired and name not in archive.ALIASES:
+        if name.casefold() not in ' '.join(layout.split()).casefold():raise ValueError('Firma')
+    elif not archive.matches(name,' '.join(layout.split())):raise ValueError('Firma')
     text=' '.join(layout.split())
-    if name=='Fresenius':
+    if not paired and name=='Fresenius':
         hit=re.search(r'€ in millions Q([1-4]) / (20\d\d) Growth currency (?:Q1 [–-] [234] / \2 Growth currency\d? )?Revenue[\d,]* ([\d,]+) [-\d]+%',text)
         if hit:
             end=archive.period_end(name,int(hit[2]),int(hit[1]))
             if end<=today.isoformat() and (not expected or end==expected):
                 return end,'Umsatz',format(number(hit[3],False),',f').replace(',','.')+' Mio. €','Q'+hit[1]+' '+hit[2]
-    if name=='Siemens Energy':
+    if not paired and name=='Siemens Energy':
         hit=re.search(r'Siemens Energy Annual Report (20\d\d).{0,900}?Profit before Special items Net income Special items \(in millions of €\) \(in millions of €\) [-\d.]+% [-\d,]+ ([-\d,]+) Order Backlog',text)
         if hit:
             end=hit[1]+'-09-30'
@@ -36,7 +38,7 @@ def extract(name,layout,today,expected=None):
         'Volkswagen':(r'JANUARY [–-] SEPTEMBER (20\d\d).{0,6500}?Group sales revenue [^€]{0,80}€(\d+\.\d+) \([\d.]+\) billion','Konzernumsatz','Mrd.'),
         'Münchener Rück':(r'\d+ November (20\d\d).{0,8500}?Insurance revenue from insurance contracts issued [^€]{0,35}€[\d,]+m \([\d,]+m\) in Q3 and to €([\d,]+)m \([\d,]+m\) in Q1[–-]3','Versicherungsumsatz','Mio.'),
         'MTU Aero Engines':(r'Key figures 9M/(20\d\d).{0,400}?\d,\d{3} (\d,\d{3}) Revenue \(adjusted\).{0,300}?9M/20\d\d 9M/\1.{0,150}?Revenue \(adjusted\).{0,100}?in € million','Bereinigter Umsatz','Mio.')}
-    if name in patterns:
+    if not paired and name in patterns:
         pattern,label,unit=patterns[name]
         hit=re.search(pattern,text,re.I)
         if hit:
@@ -91,5 +93,9 @@ def extract(name,layout,today,expected=None):
         currency='USD' if re.search('USD|\\$',unit[0],re.I) else '€'
         label=('Q'+str(q) if token!='FY' and not token.endswith('M') else str(3*q)+'M')+' '+str(max(years))
         formatted=format(value,',f').translate(str.maketrans(',.','.,'))+' Mio. '+currency
+        if paired:
+            if not label.startswith(('Q','3M')):continue
+            prior=format(pair[years.index(min(years))],',f').translate(str.maketrans(',.','.,'))+' Mio. '+currency
+            return end,ROWS[key],formatted,label,prior
         return end,ROWS[key],formatted,label
     raise ValueError('Keine eindeutige Tabellenzeile')

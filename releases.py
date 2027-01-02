@@ -78,7 +78,7 @@ def apply(results,previous,radar):
                 if end<old.get('period',''):raise ValueError('Älterer Bericht')
                 f.pop('sourceError',None)
             if end>=f.get('period',''):
-                f.update(period=end,span=span,label=label,value=value,provider='Unternehmensmeldung',url=url,checked=radar.TODAY.isoformat())
+                f.update(period=end,span=span,label=label,value=value,provider='Unternehmensmeldung',published=day,url=url,checked=radar.TODAY.isoformat())
                 if end>=f.get('latest',''):
                     f.pop('latest',None)
                     f.pop('link',None)

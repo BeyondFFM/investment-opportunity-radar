@@ -141,6 +141,7 @@ def enrich(results,radar):
                 best=max(found,key=rank)
                 day,year,_=found[best]
                 info.update(state='Fund',document=best,date=day.isoformat() if day else str(year))
+                if day and pubdate(found[best][2])==day:info['published']=day.isoformat();info['datedDocument']=best
                 info['checked']=0
                 for link,(day,_,title) in found.items():
                     if not day or not radar.recent(day):continue
