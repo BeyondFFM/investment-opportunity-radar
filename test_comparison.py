@@ -44,3 +44,28 @@ class Comparisons(unittest.TestCase):
             self.assertEqual('baseline' in f,valid)
     def test_no_false_publication(self):
         self.assertIsNone(comparison.publication('Period 2026-12-31, retrieved 2027-01-20','2026-12-31',self.date))
+    def test_archive(self):
+        key='ci-assa-abloy'
+        xml=b'''<rss><channel><item><title>Quarterly report Q3 2025</title>
+        <description>Third quarter 2025 Net sales amounted to SEK 100 million</description>
+        <pubDate>Tue, 21 Oct 2025 06:00:00 GMT</pubDate>
+        <link>https://news.cision.com/assa-abloy/r/results,c1</link></item></channel></rss>'''
+        s=dict(id=key,company='ASSA ABLOY',industry='Tech',country='Schweden',ok=True,quarter=dict(self.f,period='2026-09-30',span='Q3 2026',label='Nettoumsatz',value='120 Mio. SEK'))
+        with patch.object(radar,'get',return_value=xml) as get,patch('time.sleep'):
+            comparison.backfill([(s,[])],{},radar)
+            self.assertIn('startDate=2025-10-01',get.call_args.args[0])
+            self.assertEqual(s['_prior']['value'],'100 Mio. SEK')
+            self.run_check([(s,[])],{})
+            self.assertIn('2025-09-30',s['quarters'])
+            comparison.backfill([(s,[])],{key:s},radar)
+            self.assertEqual(get.call_count,1)
+    def test_change_amount(self):
+        self.assertEqual(interims.metric('Revenue increased by 5 per cent, or EUR 25m, to EUR 561m.')[1],'561 Mio. EUR')
+        self.assertIsNone(interims.metric('Revenue increased by EUR 25m.'))
+    def test_conflict(self):
+        s,r=self.rows[0]
+        s['quarter'].update(checkBase='110 Mio. €')
+        old=dict(self.f,period='2025-12-31',span='Q4 2025',value='100 Mio. €',url='https://example.org/old')
+        self.run_check([(s,r)],{s['id']:dict(quarters={old['period']:old})})
+        self.assertFalse(r)
+        self.assertIn('Abweichender',s['comparison'])

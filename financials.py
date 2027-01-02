@@ -91,7 +91,7 @@ def apply(results,previous,sec,directories,radar):
             if x.get('latest','')>max(f.get('period',''),f.get('latest','')):
                 f.update(latest=x['latest'],link=x['link'])
             if x.get('period') and x['period']>=f.get('period',''):
-                for key in ('changes','filing','published','baseline','pair'):
+                for key in ('changes','filing','published','baseline','checkBase','pair'):
                     f.pop(key,None)
                 f.update(x)
                 if f.get('latest','')<=f['period']:

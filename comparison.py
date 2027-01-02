@@ -26,9 +26,12 @@ def feed_pair(f,lead,pos):
     if not m:return
     previous=re.search(r'\(('+interims.NUM+r')\)',m[0])
     if not previous:return
+    raw=m[2].replace(',','').replace(' ','').replace('−','-').replace('–','-')
+    if Decimal(raw)!=money(f['value'])[0]:return
     try:base=Decimal(previous[1].replace(',','').replace(' ','').replace('−','-').replace('–','-'))
     except Exception:return
     if base<=0:return
+    f['checkBase']=format(base,',f').translate(str.maketrans(',.','.,'))+' '+f['value'].split(' ',1)[1]
     # Guard against sequential, budget or forecast comparatives.
     context=lead[max(0,pos-120):m.end()+90]
     if re.search(r'previous quarter|sequential|budget|target|forecast|quarter.on.quarter|qoq',context,re.I):return
@@ -89,6 +92,8 @@ def apply(results,previous,radar):
         old=previous.get(s['id'],{})
         hist=s['quarters']=dict(old.get('quarters',{}))
         f=s.get('quarter',{})
+        archived=s.pop('_prior',None)
+        if archived:hist[archived['period']]=archived
         if not f.get('period'):continue
         for kind in ('reports','news'):
             item=s.get(kind,{})
@@ -109,6 +114,9 @@ def apply(results,previous,radar):
         for key in sorted(hist)[:-9]:del hist[key]
         s['comparison']='Vorjahreswert fehlt'
         if not prior:continue
+        if cur.get('checkBase') and money(cur['checkBase'])!=money(prior['value']):
+            s['comparison']='Abweichender Vergleichswert · Prüfung offen'
+            continue
         now=money(cur['value'])
         base=money(prior['value'])
         if not base or base[1:]!=now[1:] or base[0]<=0:
@@ -141,3 +149,54 @@ def apply(results,previous,radar):
             row['reasons']['evidence_strength']='Zwei Berichte desselben Emittenten, keine unabhängige Bestätigung.'
         records.insert(0,row)
     print('Quartalsvergleich außerhalb SEC',ready,'von',total)
+
+def backfill(results,previous,radar):
+    """Use the issuer's public date filter once per missing prior period."""
+    import time, interims, releases, quarterly
+    paused=False
+    for s,_ in results:
+        key=s['id']
+        f=s.get('quarter',{})
+        if not key.startswith('ci-') or s['company'] in financials.CIK or not single(f) or f.get('baseline'):continue
+        old=previous.get(key,{})
+        target=prior_date(f['period'])
+        if target in old.get('quarters',{}):continue
+        if old.get('archiveTarget')==target:
+            s['archiveTarget']=target
+            continue
+        if paused or not s.get('ok'):continue
+        end=dt.date.fromisoformat(target)
+        url=radar.endpoint(key)+'&startDate='+str(end+dt.timedelta(days=1))+'&endDate='+str(end+dt.timedelta(days=91))
+        try:
+            time.sleep(1.3)
+            raw=radar.get(url)
+            if b'<!DOCTYPE' in raw.upper():raise ValueError('XML')
+            items=radar.ET.fromstring(raw).findall('channel/item')
+            found={}
+            for item in items:
+                link=item.findtext('link','').strip()
+                if not radar.valid_link(key,link):continue
+                day=radar.parsedate_to_datetime(item.findtext('pubDate')).astimezone(radar.ZONE).date()
+                if not 1<=(day-end).days<=91:continue
+                title=' '.join(item.findtext('title','').split())
+                candidate={'company':s['company']}
+                interims.observe(candidate,title,item.findtext('description',''),day,link,day)
+                p=candidate.get('quarter',{})
+                if not single(p) and s['company'] in releases.RULES:
+                    releases.candidate(candidate,title,day,link,day)
+                    if candidate.get('_report'):
+                        time.sleep(1.3)
+                        try:
+                            period,span,label,value=releases.parse(s['company'],quarterly.html_text(radar.get(link)),day)
+                        except ValueError:continue
+                        p=dict(period=period,span=span,label=label,value=value,url=link)
+                if not single(p) or p['period']!=target or p['label']!=f['label']:continue
+                if p['span'].split()[0]!=f['span'].split()[0] or money(p['value'])[1:]!=money(f['value'])[1:]:continue
+                point={k:p[k] for k in ('label','span','period','value','url')}
+                point['published']=day.isoformat()
+                found[point['value']]=point
+            if len(found)==1:s['_prior']=next(iter(found.values()))
+            s['archiveTarget']=target
+        except Exception as exc:
+            if getattr(exc,'code',None) in (403,429):paused=True
+            print('Vorjahresarchiv',s['company'],type(exc).__name__)

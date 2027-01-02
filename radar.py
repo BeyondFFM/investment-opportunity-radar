@@ -320,6 +320,7 @@ def main():
         releases.apply(results,previous,radar)
         financials.apply(results,previous,international.result(),directories.result(),radar)
     import comparison
+    comparison.backfill(results,previous,radar)
     comparison.apply(results,previous,radar)
     events.filings(results,radar)
     html,new=update(html,results)

@@ -41,6 +41,11 @@ def metric(lead):
         region=lead[m.end():m.end()+112]
         money=MONEY.search(region)
         if not money:continue
+        # A monetary delta before "to EUR ..." is not the reported total.
+        if re.search(r'(?:\bby|\bor|\bof)\s*$',region[:money.start()],re.I) and re.search(r'increas|decreas|rose|fell|declin|grew|growth|change',region[:money.start()],re.I):
+            total=MONEY.search(region,money.end())
+            if not total or not re.fullmatch(r'[, ]*to +',region[money.end():total.start()],re.I):continue
+            money=total
         mid=region[:money.start()]
         if len(mid)>76 or FIELD.search(mid) or re.search(r'[·•;!?]|\. |forecast|expect|compared|margin|from |approximately|exceed|more than|outlook|at least|backlog|guidance|target|before items',mid,re.I):continue
         code,raw,scale=money.groups()
@@ -77,6 +82,7 @@ def observe(status,title,description,day,url,today):
     import comparison
     f['published']=day.isoformat()
     f.pop('baseline',None)
+    f.pop('checkBase',None)
     comparison.feed_pair(f,lead,pos)
     f.pop('latest',None)
     f.pop('link',None)
